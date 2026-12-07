@@ -16,6 +16,9 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.Models
         public string Projection { get; set; } = string.Empty;
         public string Laterality { get; set; } = string.Empty;
         public double InstanceDose { get; set; }
+        
+        [BsonIgnore]
+        public double EffectiveDosemSv { get; set; }
 
         public DateTime AcquisitionTime { get; set; }
     }
