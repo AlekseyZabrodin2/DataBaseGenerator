@@ -66,6 +66,7 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             var estimator = new ScanTimeEstimator();
 
             var processed = 0;
+            var previewPatientKeys = new HashSet<string>();
 
             if (animationCts != null)
             {
@@ -81,7 +82,7 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
                 if (studyInfo == null)
                     continue;
 
-                if (!PreviewPatients.Any(x => x.PatientID == studyInfo.Patient.PatientID))
+                if (previewPatientKeys.Add(studyInfo.Patient.BuildKey()))
                 {
                     PreviewPatients.Add(studyInfo.Patient);
                     PatientsCount++;
@@ -126,6 +127,19 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             var request = DicomCFindRequest.CreateStudyQuery();
 
             request.Dataset.AddOrUpdate(DicomTag.StudyInstanceUID, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.StudyDate, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.StudyTime, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.StudyID, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.AccessionNumber, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientID, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientName, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientBirthDate, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientSex, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientTelephoneNumbers, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientAddress, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientComments, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.Occupation, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.PatientAge, string.Empty);
 
             request.OnResponseReceived += (req, response) =>
             {
@@ -164,6 +178,15 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             var seriesDatasets = new List<DicomDataset>();
 
             var request = DicomCFindRequest.CreateSeriesQuery(studyUid);
+
+            request.Dataset.AddOrUpdate(DicomTag.StudyDate, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.StudyTime, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.SeriesDate, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.SeriesTime, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.Modality, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.BodyPartExamined, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.OperatorsName, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.Laterality, string.Empty);
 
             request.OnResponseReceived += (req, response) =>
             {
@@ -231,6 +254,21 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             var images = new List<DicomDataset>();
 
             var request = DicomCFindRequest.CreateImageQuery(studyUid, seriesUid);
+
+            request.Dataset.AddOrUpdate(DicomTag.SeriesDate, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.SeriesTime, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.AcquisitionDate, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.AcquisitionDateTime, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.AcquisitionTime, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.BodyPartExamined, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.ImageLaterality, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.Laterality, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.ViewPosition, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.EntranceDoseInmGy, string.Empty);
+            request.Dataset.AddOrUpdate(DicomTag.EntranceDose, string.Empty);
+            request.Dataset.AddOrUpdate(new DicomDecimalString(new DicomTag(0x0031, 0x0201), string.Empty));
+            request.Dataset.AddOrUpdate(DicomTag.ViewCodeSequence, new DicomDataset());
+            request.Dataset.AddOrUpdate(DicomTag.AnatomicRegionSequence, new DicomDataset());
 
             request.OnResponseReceived += (req, response) =>
             {
@@ -314,7 +352,7 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
 
                     if (imageInfo != null)
                     {
-                        var patientId = imageInfo.Patient.PatientID;
+                        var patientId = imageInfo.Patient.BuildKey();
                         var studyUid = imageInfo.Study.StudyInstanceUid;
                         var seriesUid = imageInfo.Series.SeriesInstanceUid;
 
@@ -379,6 +417,10 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             {
                 request.Dataset.AddOrUpdate(tag, "");
             }
+
+            request.Dataset.AddOrUpdate(new DicomDecimalString(new DicomTag(0x0031, 0x0201), string.Empty));
+            request.Dataset.AddOrUpdate(DicomTag.ViewCodeSequence, new DicomDataset());
+            request.Dataset.AddOrUpdate(DicomTag.AnatomicRegionSequence, new DicomDataset());
 
             Exception pacsException = null;
 
@@ -445,6 +487,8 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             DicomTag.PatientTelephoneNumbers,
             DicomTag.PatientAddress,
             DicomTag.PatientComments,
+            DicomTag.Occupation,
+            DicomTag.PatientAge,
 
             DicomTag.StudyInstanceUID,
             DicomTag.StudyID,
@@ -456,6 +500,8 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             DicomTag.SeriesInstanceUID,
             DicomTag.SeriesDescription,
             DicomTag.SeriesNumber,
+            DicomTag.SeriesDate,
+            DicomTag.SeriesTime,
             DicomTag.Modality,
             DicomTag.BodyPartExamined,
             DicomTag.OperatorsName,
@@ -463,7 +509,12 @@ namespace DataBaseGenerator.UI.Wpf.LocalPacsModules
             DicomTag.SOPInstanceUID,
             DicomTag.InstanceNumber,
             DicomTag.ImageLaterality,
+            DicomTag.Laterality,
+            DicomTag.ViewPosition,
+            DicomTag.AcquisitionDate,
+            DicomTag.AcquisitionDateTime,
             DicomTag.AcquisitionTime,
+            DicomTag.EntranceDoseInmGy,
             DicomTag.EntranceDose
         };
     }
