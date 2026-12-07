@@ -57,9 +57,24 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.Repositories
                 Sex = patient.Sex,
                 Phone = patient.Phone,
                 Address = patient.Address,
-                Comments = patient.Comments
-                //Age = patient.Age
+                Comments = patient.Comments,
+                Occupation = patient.Occupation,
+                Age = CalculateAge(patient.BirthDate)
             };
+        }
+
+        private static string CalculateAge(DateTime? birthDate)
+        {
+            if (!birthDate.HasValue)
+                return string.Empty;
+
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Value.Year;
+
+            if (birthDate.Value.Date > today.AddYears(-age))
+                age--;
+
+            return $"{age:000}Y";
         }
 
         public PatientLiteDb Upsert(PatientLiteDb patient)
@@ -92,11 +107,15 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.Repositories
                     LastName = patient.LastName,
                     FirstName = patient.FirstName,
                     MiddleName = patient.MiddleName,
+                    FullName = !string.IsNullOrWhiteSpace(patient.FullName)
+                        ? patient.FullName
+                        : $"{patient.LastName} {patient.FirstName} {patient.MiddleName}".Trim(),
                     BirthDate = patient.BirthDate,
                     Sex = patient.Sex,
                     Phone = patient.Phone,
                     Address = patient.Address,
-                    Comments = patient.Comments
+                    Comments = patient.Comments,
+                    Occupation = patient.Occupation
                 };
                 entities.Add(entity);
             }
