@@ -10,6 +10,7 @@ using DataBaseGenerator.UI.Wpf.UserControls;
 using DataBaseGenerator.UI.Wpf.View;
 using DataBaseGenerator.UI.Wpf.ViewModel;
 using DataBaseGenerator.UI.Wpf.ViewModel.Options;
+using FellowOakDicom;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
@@ -103,6 +104,14 @@ namespace DataBaseGenerator.UI.Wpf
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            
+            DicomDictionary.Default.Add(new DicomDictionaryEntry(
+                new DicomTag(0x0031, 0x0201),
+                "EffectiveDose",
+                "EffectiveDose",
+                DicomVM.VM_1,
+                false,
+                DicomVR.DS));
 
             try
             {

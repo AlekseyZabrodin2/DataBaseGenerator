@@ -21,14 +21,16 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.Models
         public string AccessionNumber { get; set; }
         public string PatientIdDataBase { get; set; }
         public string StudyInstanceUid { get; set; }
+        public string MppsItemUid { get; set; }
         public PlannedStudyArea[] StudyAreas { get; set; }
         public string[] ProjectionPaths { get; set; }
         public PlannedStudyStatus Status { get; set; }
-        public int? ImagesCount { get; set; }
+        public int ImagesCount { get; set; }
         public DateTime? StudyDateTime { get; set; }
         public bool IsEmergencyPatient { get; set; }
         public double EffectiveDosemSv { get; set; }
         public bool HasDose { get; set; }
+        public PlannedStudyDoseRecord[] DoseRecords { get; set; }
         public string PatientFullName
         {
             get

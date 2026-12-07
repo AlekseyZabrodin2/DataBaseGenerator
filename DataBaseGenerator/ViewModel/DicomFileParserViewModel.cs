@@ -544,7 +544,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
 
             foreach (var info in results)
             {
-                if (info.Patient != null && seenIds.Add(info.Patient.PatientID))
+                if (info.Patient != null && seenIds.Add(info.Patient.BuildKey()))
                 {
                     patients.Add(info.Patient);
                 }
@@ -563,7 +563,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             foreach (var item in results)
             {
                 if (!string.IsNullOrWhiteSpace(item.Patient?.PatientID))
-                    patients.Add(item.Patient.PatientID);
+                    patients.Add(item.Patient.BuildKey());
 
                 if (!string.IsNullOrWhiteSpace(item.Study?.StudyInstanceUid))
                     studies.Add(item.Study.StudyInstanceUid);

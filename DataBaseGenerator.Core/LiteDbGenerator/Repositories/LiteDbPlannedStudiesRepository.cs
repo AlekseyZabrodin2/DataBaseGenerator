@@ -101,14 +101,16 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.Repositories
                 AccessionNumber = plannedStudy.AccessionNumber ?? string.Empty,
                 PatientIdDataBase = plannedStudy.PatientIdDataBase ?? string.Empty,
                 StudyInstanceUid = plannedStudy.StudyInstanceUid ?? string.Empty,
+                MppsItemUid = plannedStudy.MppsItemUid ?? string.Empty,
                 StudyAreas = plannedStudy.StudyAreas ?? Array.Empty<PlannedStudyArea>(),
                 ProjectionPaths = plannedStudy.ProjectionPaths ?? Array.Empty<string>(),
                 Status = plannedStudy.Status,
-                ImagesCount = plannedStudy.ImagesCount ?? 0,
+                ImagesCount = plannedStudy.ImagesCount,
                 StudyDateTime = plannedStudy.StudyDateTime,
                 IsEmergencyPatient = plannedStudy.IsEmergencyPatient,
                 EffectiveDosemSv = plannedStudy.EffectiveDosemSv,
-                HasDose = plannedStudy.HasDose
+                HasDose = plannedStudy.HasDose,
+                DoseRecords = plannedStudy.DoseRecords ?? Array.Empty<PlannedStudyDoseRecord>()
             };
         }
     }

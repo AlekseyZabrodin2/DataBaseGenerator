@@ -44,7 +44,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                     Address = dataset.GetStringValue(DicomTag.PatientAddress, string.Empty),
                     Comments = dataset.GetStringValue(DicomTag.PatientComments, string.Empty),
                     Occupation = dataset.GetStringValue(DicomTag.Occupation, string.Empty),
-                    Age = CalculateAge(birthDate)
+                    Age = GetPatientAge(dataset, birthDate)
                 };
 
                 patient.FullName = $"{patient.LastName} {patient.FirstName} {patient.MiddleName}".Trim();
@@ -63,6 +63,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                     AccessionNumber = dataset.GetStringValue(DicomTag.AccessionNumber, string.Empty),
                     BodyParts = GetBodyParts(dataset),
                     StudyDateTime = GetStudyDateTime(dataset) ?? default,
+                    EffectiveDosemSv = GetEffectiveDosemSv(dataset),
                     Status = string.Empty
                 };
 
@@ -73,7 +74,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                     StudyInstanceUid = study.StudyInstanceUid,
                     OperatorName = dataset.GetStringValue(DicomTag.OperatorsName, string.Empty),
                     Modality = dataset.GetStringValue(DicomTag.Modality, string.Empty),
-                    BodyPartExamined = dataset.GetStringValue(DicomTag.BodyPartExamined, string.Empty),
+                    BodyPartExamined = GetBodyPartExamined(dataset),
                     SeriesDateTime = GetSeriesDateTime(dataset) ?? study.StudyDateTime
                 };
 
@@ -83,11 +84,12 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                     SopInstanceUid = dataset.GetStringValue(DicomTag.SOPInstanceUID, string.Empty),
                     SeriesInstanceUid = series.SeriesInstanceUid,
                     StudyInstanceUid = study.StudyInstanceUid,
-                    BodyPart = dataset.GetStringValue(DicomTag.BodyPartExamined, string.Empty),
+                    BodyPart = GetBodyPartExamined(dataset),
                     Projection = GetProjection(dataset),
                     Laterality = GetLaterality(dataset),
                     InstanceDose = GetDose(dataset),
-                    AcquisitionTime = GetAcquisitionTime(dataset) ?? series.SeriesDateTime
+                    EffectiveDosemSv = study.EffectiveDosemSv,
+                    AcquisitionTime = GetAcquisitionTime(dataset, series.SeriesDateTime) ?? series.SeriesDateTime
                 };
 
                 return new DicomFileInfo
@@ -110,8 +112,8 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
         {
             if (string.IsNullOrWhiteSpace(dicomName))
                 return (string.Empty, string.Empty, string.Empty);
-
-            var parts = dicomName.Split('^');
+            
+            var parts = dicomName.Split('=')[0].Split('^');
             return (
                 lastName: parts.Length > 0 ? parts[0].Trim() : string.Empty,
                 firstName: parts.Length > 1 ? parts[1].Trim() : string.Empty,
@@ -133,21 +135,54 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
             };
         }
 
+        private string GetPatientAge(DicomDataset dataset, DateTime? birthDate)
+        {
+            var age = dataset.GetStringValue(DicomTag.PatientAge, string.Empty)?.Trim();
+            return !string.IsNullOrWhiteSpace(age)
+                ? age
+                : CalculateAge(birthDate);
+        }
+
         private string CalculateAge(DateTime? birthDate)
         {
             if (!birthDate.HasValue)
                 return string.Empty;
 
-            var age = DateTime.Now.Year - birthDate.Value.Year;
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Value.Year;
+
+            if (birthDate.Value.Date > today.AddYears(-age))
+                age--;
+
             return $"{age:000}Y";
         }
 
         private static string GetProjection(DicomDataset dataset)
         {
-            if (!dataset.Contains(DicomTag.ViewCodeSequence))
+            var projection = string.Empty;
+
+            if (dataset.Contains(DicomTag.ViewCodeSequence))
+            {
+                var item = dataset.GetSequence(DicomTag.ViewCodeSequence).Items.FirstOrDefault();
+                if (item != null)
+                    projection = item.GetStringValue(DicomTag.CodeMeaning, string.Empty);
+            }
+
+            return !string.IsNullOrWhiteSpace(projection)
+                ? projection
+                : dataset.GetStringValue(DicomTag.ViewPosition, string.Empty);
+        }
+
+        private static string GetBodyPartExamined(DicomDataset dataset)
+        {
+            var bodyPart = dataset.GetStringValue(DicomTag.BodyPartExamined, string.Empty);
+            if (!string.IsNullOrWhiteSpace(bodyPart))
+                return bodyPart;
+
+            if (!dataset.Contains(DicomTag.AnatomicRegionSequence))
                 return string.Empty;
 
-            var item = dataset.GetSequence(DicomTag.ViewCodeSequence).Items.FirstOrDefault();
+            var item = dataset.GetSequence(DicomTag.AnatomicRegionSequence).Items.FirstOrDefault();
             return item == null
                 ? string.Empty
                 : item.GetStringValue(DicomTag.CodeMeaning, string.Empty);
@@ -163,16 +198,31 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
 
         private static double GetDose(DicomDataset dataset)
         {
-            var generatedDose = new DicomTag(0x0031, 0x0201);
-            if (dataset.TryGetSingleValue(generatedDose, out decimal dose))
-                return (double)dose;
+            return dataset.GetDoubleValue(DicomTag.EntranceDoseInmGy)
+                ?? dataset.GetDoubleValue(DicomTag.EntranceDose)
+                ?? 0;
+        }
 
-            return dataset.GetDoubleValue(DicomTag.EntranceDose) ?? 0;
+        private static readonly DicomTag EffectiveDoseTag = new(0x0031, 0x0201);
+
+        private static double GetEffectiveDosemSv(DicomDataset dataset)
+        {
+            if (dataset.TryGetSingleValue(EffectiveDoseTag, out double microSv) && microSv >= 0)
+                return microSv / 1000;
+
+            if (dataset.TryGetString(EffectiveDoseTag, out var raw) &&
+                double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) &&
+                parsed >= 0)
+            {
+                return parsed / 1000;
+            }
+
+            return 0;
         }
 
         private string[] GetBodyParts(DicomDataset dataset)
         {
-            var bodyPart = dataset.GetStringValue(DicomTag.BodyPartExamined, string.Empty);
+            var bodyPart = GetBodyPartExamined(dataset);
             return string.IsNullOrWhiteSpace(bodyPart)
                 ? Array.Empty<string>()
                 : new[] { bodyPart };
@@ -180,86 +230,114 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
 
         private DateTime? GetStudyDateTime(DicomDataset dataset)
         {
-            var date = dataset.GetStringValue(DicomTag.StudyDate, string.Empty);
-            var time = dataset.GetStringValue(DicomTag.StudyTime, string.Empty);
-
-            if (string.IsNullOrWhiteSpace(date))
-                return null;
-
-            time = time?.Trim() ?? string.Empty;
-
-            var value = string.IsNullOrWhiteSpace(time)
-                ? date
-                : $"{date} {time}";
-
-            if (DateTime.TryParseExact(
-                value,
-                new[]
-                {
-                    "yyyyMMdd HHmmss",
-                    "yyyyMMdd HHmmss.FFFFFF",
-                    "yyyyMMdd"
-                },
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var result))
-            {
-                return result;
-            }
-
-            return null;
+            return CombineDicomDateTime(
+                dataset.GetStringValue(DicomTag.StudyDate, string.Empty),
+                dataset.GetStringValue(DicomTag.StudyTime, string.Empty));
         }
 
         private DateTime? GetSeriesDateTime(DicomDataset dataset)
         {
-            var date = dataset.GetStringValue(DicomTag.SeriesDate, string.Empty)?.Trim();
-            var time = dataset.GetStringValue(DicomTag.SeriesTime, string.Empty)?.Trim();
-
+            var date = dataset.GetStringValue(DicomTag.SeriesDate, string.Empty);
             if (string.IsNullOrWhiteSpace(date))
-                date = dataset.GetStringValue(DicomTag.StudyDate, string.Empty)?.Trim();
+                date = dataset.GetStringValue(DicomTag.StudyDate, string.Empty);
 
-            if (string.IsNullOrWhiteSpace(date))
-                return null;
+            var time = dataset.GetStringValue(DicomTag.SeriesTime, string.Empty);
+            if (string.IsNullOrWhiteSpace(time))
+                time = dataset.GetStringValue(DicomTag.StudyTime, string.Empty);
 
-            time = time?.Trim() ?? string.Empty;
-
-            var value = string.IsNullOrWhiteSpace(time)
-                ? date
-                : $"{date} {time}";
-
-            if (DateTime.TryParseExact(
-                value,
-                new[]
-                {
-                    "yyyyMMdd HHmmss",
-                    "yyyyMMdd HHmmss.FFFFFF",
-                    "yyyyMMdd"
-                },
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var result))
-            {
-                return result;
-            }
-
-            return null;
+            return CombineDicomDateTime(date, time);
         }
 
-        private DateTime? GetAcquisitionTime(DicomDataset dataset)
+        private static DateTime? CombineDicomDateTime(string dateStr, string timeStr)
         {
-            var timeStr = dataset.GetStringValue(DicomTag.AcquisitionTime);
+            if (string.IsNullOrWhiteSpace(dateStr))
+                return null;
+
+            if (!DateTime.TryParseExact(dateStr.Trim(), "yyyyMMdd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                return null;
+
+            if (string.IsNullOrWhiteSpace(timeStr))
+                return date.Date;
+           
+            return TryParseDicomTime(timeStr, out var time)
+                ? date.Date.Add(time)
+                : date.Date;
+        }
+
+        private DateTime? GetAcquisitionTime(DicomDataset dataset, DateTime fallbackDateTime)
+        {
+            var dateTimeStr = dataset.GetStringValue(DicomTag.AcquisitionDateTime)?.Trim();
+            if (!string.IsNullOrWhiteSpace(dateTimeStr))
+            {
+                var value = new string(dateTimeStr.TakeWhile(c => char.IsDigit(c) || c == '.').ToArray());
+
+                if (value.Length >= 8 &&
+                    DateTime.TryParseExact(value[..8], "yyyyMMdd",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateTimeDate))
+                {
+                    if (value.Length == 8)
+                        return dateTimeDate;
+
+                    if (TryParseDicomTime(value[8..], out var dateTimeTime))
+                        return dateTimeDate.Add(dateTimeTime);
+                }
+            }
+
+            var timeStr = dataset.GetStringValue(DicomTag.AcquisitionTime)?.Trim();
 
             if (string.IsNullOrWhiteSpace(timeStr))
                 return null;
 
-            // Парсим время формата "HHmmss" или "HHmmss.fff"
-            if (DateTime.TryParseExact(timeStr, new[] { "HHmmss", "HHmmss.fff" },
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out var result))
+            if (!TryParseDicomTime(timeStr, out var time))
+                return null;
+
+            var dateStr = dataset.GetStringValue(DicomTag.AcquisitionDate)?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(dateStr) &&
+                DateTime.TryParseExact(dateStr, "yyyyMMdd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var acquisitionDate))
             {
-                return result;
+                return acquisitionDate.Date.Add(time);
             }
 
-            return null;
+            return fallbackDateTime != default
+                ? fallbackDateTime.Date.Add(time)
+                : (DateTime?)null;
+        }
+        
+        private static bool TryParseDicomTime(string value, out TimeSpan time)
+        {
+            time = default;
+
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            value = value.Trim();
+
+            var dotIndex = value.IndexOf('.');
+            var main = dotIndex >= 0 ? value[..dotIndex] : value;
+            var fraction = dotIndex >= 0 ? value[(dotIndex + 1)..] : string.Empty;
+
+            if (main.Length is not (2 or 4 or 6) || !main.All(char.IsDigit))
+                return false;
+
+            if (fraction.Length > 0 && !fraction.All(char.IsDigit))
+                return false;
+
+            main = main.PadRight(6, '0');
+
+            var normalized = string.IsNullOrEmpty(fraction)
+                ? main
+                : $"{main}.{(fraction.Length > 6 ? fraction[..6] : fraction.PadRight(6, '0'))}";
+
+            if (!DateTime.TryParseExact(normalized,
+                    new[] { "HHmmss", "HHmmss.ffffff" },
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                return false;
+
+            time = parsed.TimeOfDay;
+            return true;
         }
     }
 }

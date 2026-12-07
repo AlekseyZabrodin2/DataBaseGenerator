@@ -39,6 +39,8 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.LiteDbModels
 
         public string StudyInstanceUid { get; set; }
 
+        public string MppsItemUid { get; set; }
+
         public PlannedStudyArea[] StudyAreas { get; set; }
 
         [BsonIgnore]
@@ -50,11 +52,12 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.LiteDbModels
 
         public PlannedStudyStatus Status { get; set; }
 
-        public int? ImagesCount { get; set; }
+        public int ImagesCount { get; set; }
         public DateTime? StudyDateTime { get; set; }
         public bool IsEmergencyPatient { get; set; }
         public double EffectiveDosemSv { get; set; }
         public bool HasDose { get; set; }
+        public PlannedStudyDoseRecord[] DoseRecords { get; set; }
 
         private static string FormatArrayDisplay<T>(T[] array)
         {
@@ -100,14 +103,16 @@ namespace DataBaseGenerator.Core.LiteDbGenerator.LiteDbModels
                 AccessionNumber = item.AccessionNumber ?? string.Empty,
                 PatientIdDataBase = item.PatientIdDataBase ?? string.Empty,
                 StudyInstanceUid = item.StudyInstanceUid ?? string.Empty,
+                MppsItemUid = item.MppsItemUid ?? string.Empty,
                 StudyAreas = item.StudyAreas?.ToArray() ?? Array.Empty<PlannedStudyArea>(),
                 ProjectionPaths = item.ProjectionPaths?.ToArray() ?? Array.Empty<string>(),
                 Status = item.Status,
-                ImagesCount = item.ImagesCount ?? 0,
+                ImagesCount = item.ImagesCount,
                 StudyDateTime = item.StudyDateTime,
                 IsEmergencyPatient = item.IsEmergencyPatient,
                 EffectiveDosemSv = item.EffectiveDosemSv,
-                HasDose = item.HasDose
+                HasDose = item.HasDose,
+                DoseRecords = item.DoseRecords?.ToArray() ?? Array.Empty<PlannedStudyDoseRecord>()
             };
         }
 

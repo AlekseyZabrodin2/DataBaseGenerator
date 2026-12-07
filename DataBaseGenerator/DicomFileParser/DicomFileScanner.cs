@@ -80,7 +80,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                     var info = _parser.ParseFile(file);
                     if (info != null)
                     {
-                        if (patientIds.Add(info.Patient.PatientID))
+                        if (patientIds.Add(info.Patient.BuildKey()))
                         {
                             PreviewPatients.Add(info.Patient);
                             PatientsCount++;

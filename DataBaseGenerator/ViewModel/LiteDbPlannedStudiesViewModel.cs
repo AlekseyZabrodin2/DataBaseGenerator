@@ -309,6 +309,8 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                     StudyID = StudyIdGenerator.GenerateStudyId(),
                     AccessionNumber = _random.Next(100000, 999999).ToString(),
                     StudyInstanceUid = studyInstanceUid,
+                    MppsItemUid = string.Empty,
+                    DoseRecords = Array.Empty<PlannedStudyDoseRecord>(),
                     Status = PlannedStudyStatus.Planned,
 
                     StudyAreas = studyAreas,
