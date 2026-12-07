@@ -31,7 +31,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
             var studiesToInsert = new List<LiteStudy>(_batchSize);
             var seriesToInsert = new List<LiteSeries>(_batchSize);
             var imagesToInsert = new List<LiteImage>(_batchSize);
-            var patientIds = new HashSet<string>();
+            var insertedPatients = new Dictionary<string, ObjectId>();
             var studyUids = new HashSet<string>();
             var seriesUids = new HashSet<string>();
             var imageUids = new HashSet<string>();
@@ -50,7 +50,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                 x.Study != null &&
                 x.Series != null &&
                 x.Image != null)
-                .GroupBy(x => x.Patient.PatientID);
+                .GroupBy(x => x.Patient.BuildKey());
 
             foreach (var patientGroup in patients)
             {
@@ -58,7 +58,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
 
                 var patient = patientGroup.First().Patient;
 
-                var patientDbId = SavePatient(patient, patientsToInsert, patientIds);
+                var patientDbId = SavePatient(patient, patientsToInsert, insertedPatients);
 
                 if (mode == DatabaseSaveMode.PatientsOnly)
                 {
@@ -76,6 +76,16 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                     var study = studyGroup.First().Study;
 
                     study.PatientId = patientDbId;
+                    
+                    study.BodyParts = studyGroup
+                        .SelectMany(x => x.Study.BodyParts ?? Array.Empty<string>())
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+                    
+                    study.EffectiveDosemSv = studyGroup
+                        .GroupBy(x => x.Image?.SopInstanceUid ?? string.Empty)
+                        .Sum(g => g.First().Image?.EffectiveDosemSv ?? 0);
 
                     SaveStudy(study, studiesToInsert, studyUids);
 
@@ -118,13 +128,23 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
             if (imagesToInsert.Count > 0)
                 _dbContext.Images.InsertBulk(imagesToInsert);
         }
-
-        private ObjectId? SavePatient(PatientLiteDb patient, List<LitePatient> patientsToInsert, HashSet<string> patientIds)
+        
+        private ObjectId? SavePatient(PatientLiteDb patient, List<LitePatient> patientsToInsert, Dictionary<string, ObjectId> insertedPatients)
         {
             if (patient == null || string.IsNullOrWhiteSpace(patient.PatientID))
                 return null;
 
-            var exist = _dbContext.Patients.FindOne(x => x.PatientId == patient.PatientID);
+            var key = patient.BuildKey();
+
+            if (insertedPatients.TryGetValue(key, out var insertedId))
+            {
+                patient.Id = insertedId.ToString();
+                return insertedId;
+            }
+
+            var exist = _dbContext.Patients
+                .Find(x => x.PatientId == patient.PatientID)
+                .FirstOrDefault(x => x.BuildKey() == key);
 
             if (exist != null)
             {
@@ -133,23 +153,14 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
 
                 return exist.Id;
             }
-            else
-            {
-                if (patientIds.Add(patient.PatientID))
-                {
-                    var litePatient = patient.ToLitePatient();
+            
+            patient.Id = null;
+            var litePatient = patient.ToLitePatient();
+            patient.Id = litePatient.Id.ToString();
+            patientsToInsert.Add(litePatient);
+            insertedPatients[key] = litePatient.Id;
 
-                    patient.Id = litePatient.Id.ToString();
-
-                    patientsToInsert.Add(litePatient);
-
-                    return litePatient.Id;
-                }
-            }
-
-            var addedPatient = patientsToInsert.FirstOrDefault(x => x.PatientId == patient.PatientID);
-
-            return addedPatient?.Id;
+            return litePatient.Id;
         }
 
         private void SaveStudy(StudyLiteDb study, List<LiteStudy> studiesToInsert, HashSet<string> studyUids)

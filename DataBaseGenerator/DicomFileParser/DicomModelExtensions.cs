@@ -26,14 +26,26 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                 FullName = $"{patient.LastName ?? string.Empty} {patient.FirstName ?? string.Empty} {patient.MiddleName ?? string.Empty}".Trim(),
                 Sex = patient.Sex,
                 BirthDate = patient.BirthDate,
-                Age = patient.BirthDate.HasValue
-                    ? $"{DateTime.Now.Year - patient.BirthDate.Value.Year:000}Y"
-                    : string.Empty,
+                Age = CalculateAge(patient.BirthDate),
                 Address = patient.Address ?? string.Empty,
                 Phone = patient.Phone ?? string.Empty,
                 Comments = patient.Comments ?? string.Empty,
                 Occupation = patient.Occupation ?? string.Empty
             };
+        }
+
+        private static string CalculateAge(DateTime? birthDate)
+        {
+            if (!birthDate.HasValue)
+                return string.Empty;
+
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Value.Year;
+
+            if (birthDate.Value.Date > today.AddYears(-age))
+                age--;
+
+            return $"{age:000}Y";
         }
 
         public static LitePatient ToLitePatient(this PatientLiteDb patient)
@@ -50,6 +62,9 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                 LastName = patient.LastName ?? string.Empty,
                 FirstName = patient.FirstName ?? string.Empty,
                 MiddleName = patient.MiddleName ?? string.Empty,
+                FullName = !string.IsNullOrWhiteSpace(patient.FullName)
+                    ? patient.FullName
+                    : $"{patient.LastName ?? string.Empty} {patient.FirstName ?? string.Empty} {patient.MiddleName ?? string.Empty}".Trim(),
                 Sex = patient.Sex,
                 BirthDate = patient.BirthDate,
                 Address = patient.Address ?? string.Empty,
@@ -87,6 +102,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                 SnapshotPatronymic = study.SnapshotPatronymic ?? string.Empty,
                 SnapshotPatientId = study.SnapshotPatientId ?? string.Empty,
                 PatientBirthDate = study.PatientBirthDate,
+                SnapshotPatientSex = study.SnapshotPatientSex,
                 AccessionNumber = study.AccessionNumber ?? string.Empty,
                 BodyParts = study.BodyParts ?? Array.Empty<string>(),
                 StudyDateTime = study.StudyDateTime,
@@ -111,6 +127,7 @@ namespace DataBaseGenerator.UI.Wpf.DicomFileParser
                 SnapshotPatronymic = study.SnapshotPatronymic ?? string.Empty,
                 SnapshotPatientId = study.SnapshotPatientId ?? string.Empty,
                 PatientBirthDate = study.PatientBirthDate,
+                SnapshotPatientSex = study.SnapshotPatientSex,
                 AccessionNumber = study.AccessionNumber ?? string.Empty,
                 BodyParts = study.BodyParts ?? Array.Empty<string>(),
                 StudyDateTime = study.StudyDateTime,
