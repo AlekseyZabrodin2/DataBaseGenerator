@@ -36,6 +36,15 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         [ObservableProperty]
         public partial string SearchText { get; set; } = string.Empty;
 
+        [ObservableProperty]
+        public partial string LoadedFileName { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasReadError))]
+        public partial string ReadErrorMessage { get; set; } = string.Empty;
+
+        public bool HasReadError => !string.IsNullOrEmpty(ReadErrorMessage);
+
         public ICollectionView FilteredDicomTags { get; }
 
 
@@ -93,8 +102,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             };
 
             DicomFilesCollection.Clear();
-            DicomTags.Clear();
-            PatientInfo = null;
+            ClearLoadedData();
 
             if (dialog.ShowDialog() == true)
             {
@@ -124,8 +132,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             }
 
             DicomFilesCollection.Clear();
-            DicomTags.Clear();
-            PatientInfo = null;
+            ClearLoadedData();
 
             var fileName = Directory
                     .EnumerateFiles(DatabasePath, "*", SearchOption.AllDirectories)
@@ -139,23 +146,37 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             }
         }
 
+        private void ClearLoadedData()
+        {
+            DicomTags.Clear();
+            PatientInfo = null;
+            LoadedFileName = string.Empty;
+            ReadErrorMessage = string.Empty;
+        }
+
         private void ReadAllDicomTags(string filePath)
         {
+            ClearLoadedData();
+
             try
             {
                 var dicomFile = DicomFile.Open(Path.Combine(DatabasePath, filePath));
-
-                DicomTags.Clear();
 
                 AddDicomTags(dicomFile.FileMetaInfo, "File Meta Information");
 
                 AddDicomTags(dicomFile.Dataset, string.Empty);
 
                 ReadPatientInfo(dicomFile.Dataset);
+
+                LoadedFileName = filePath;
             }
             catch (Exception ex)
             {
                 _logger.Error(ex, $"Failed to read DICOM file: {filePath}");
+                DicomTags.Clear();
+                PatientInfo = null;
+                LoadedFileName = string.Empty;
+                ReadErrorMessage = $"Не удалось прочитать: {filePath}";
             }
         }
 

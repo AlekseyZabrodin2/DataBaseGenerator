@@ -137,9 +137,43 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
+                    <Grid Grid.Row="0" Margin="0,0,0,3">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,0,3">
+                            <TextBlock
+                                Margin="5,0"
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource MahApps.Brushes.ThemeForeground}"
+                                Text="Файл:" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Text="{Binding LoadedFileName, TargetNullValue=''}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="{Binding LoadedFileName}" />
+
+                            <TextBlock
+                                Grid.Row="1"
+                                Margin="5,0"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="Red"
+                                Text="{Binding ReadErrorMessage}"
+                                TextWrapping="Wrap"
+                                Visibility="{Binding HasReadError, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </DockPanel>
+                    </Grid>
+
                     <TextBox
-                        Grid.Row="0"
-                        Margin="0,0,0,3"
+                        Grid.Row="2"
                         Padding="4,3"
                         mah:TextBoxHelper.ClearTextButton="True"
                         mah:TextBoxHelper.Watermark="Поиск по тегам, номерам и значениям"
@@ -147,7 +181,12 @@
                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
 
                     <TabControl Grid.Row="1" TabStripPlacement="Bottom">
-                        <TabItem Margin="0,4,2,0">
+                        <TabControl.Resources>
+                            <Style TargetType="{x:Type TabPanel}">
+                                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                            </Style>
+                        </TabControl.Resources>
+                        <TabItem Margin="0,2,0,0">
                             <TabItem.Header>
                                 <TextBlock
                                     Padding="2,0,2,4"
@@ -190,7 +229,7 @@
                             </DataGrid>
                         </TabItem>
 
-                        <TabItem Margin="2,4,0,0">
+                        <TabItem Margin="0,2,0,0">
                             <TabItem.Header>
                                 <TextBlock
                                     Padding="2,0,2,4"
