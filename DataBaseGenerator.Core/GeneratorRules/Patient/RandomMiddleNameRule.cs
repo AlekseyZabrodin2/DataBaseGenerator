@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using DataBaseGenerator.Core.MySqlGenerator;
 
 namespace DataBaseGenerator.Core.GeneratorRules.Patient
 {

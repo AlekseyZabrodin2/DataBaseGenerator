@@ -1,4 +1,6 @@
-﻿using System;
+using System;
+using DataBaseGenerator.Core.GeneratorRules;
+using DataBaseGenerator.Core.MySqlGenerator;
 
 namespace DataBaseGenerator.Core.GeneratorRules.WorkList
 {

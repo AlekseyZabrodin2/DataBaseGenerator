@@ -1,32 +1,42 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DataBaseGenerator.Core.GeneratorRules.Patient
 {
     public sealed class RandomSexRule : IGeneratorRule<string>
     {
-        private static IDictionary<int, string> _patientSex = new Dictionary<int, string>
+        public RandomSexRule(string getGender = null)
         {
-            {0, "M"},
-            {1, "F"},
-            {2, "O"},
-        };
+            SetGender = getGender;
+        }
+
+        public string SetGender { get; }
+
+        private static IList<string> _patientSex = new List<string> { "M", "F", "O" };
 
         public string Generate()
         {
             var random = new Random();
 
-            var patientSex = _patientSex[random.Next(0, _patientSex.Count)];
+            if (SetGender != null)
+            {
+                if (SetGender == "M")
+                {
+                    return _patientSex[0];
+                }
+                else if (SetGender == "F")
+                {
+                    return _patientSex[1];
+                }
+                else if (SetGender == "O")
+                {
+                    return _patientSex[2];
+                }
+            }
 
-            return patientSex;
-        }
+            var selectGender = _patientSex[random.Next(_patientSex.Count)];
 
-        public override string ToString()
-        {
-            return $"{Generate()}";
+            return selectGender;
         }
     }
 }

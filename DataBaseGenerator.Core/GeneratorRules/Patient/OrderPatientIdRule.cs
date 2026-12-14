@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace DataBaseGenerator.Core.GeneratorRules.Patient
 {
@@ -17,16 +13,9 @@ namespace DataBaseGenerator.Core.GeneratorRules.Patient
                 throw new InvalidOperationException("Prefix must contain an string");
             }
 
-            //var patientId = $"{PatientID}{parameter}";
-
-            var patientId = PatientID + $"{parameter}".PadLeft(5,'0');
+            var patientId = PatientID + $"{parameter}".PadLeft(7,'0');
 
             return patientId;
         }
-
-        //public override string ToString()
-        //{
-        //    return $"{Generate($"{PatientID}-{}")}";
-        //}
     }
 }
