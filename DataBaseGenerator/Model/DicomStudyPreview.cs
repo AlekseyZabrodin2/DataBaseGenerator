@@ -5,6 +5,8 @@ namespace DataBaseGenerator.UI.Wpf.Model
 {
     public partial class DicomStudyPreview : ObservableObject
     {
+        public int Number { get; set; }
+
         public string StudyInstanceUid { get; init; } = string.Empty;
 
         public string PatientName { get; init; } = string.Empty;

@@ -25,6 +25,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         private CancellationTokenSource _cancellationTokenSource;
         private bool _isUpdatingSelection;
         private bool _areAllStudiesSelected;
+        private bool _isInitializing;
         private readonly GenerationOptionsStore _optionsStore;
 
         [ObservableProperty]
@@ -119,11 +120,43 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
 
         private void InitialiseServerConnectingProperty()
         {
-            ServerIp = _optionsStore.PacsServerIp;
-            ServerPort = _optionsStore.PacsServerPort;
-            CallingAe = _optionsStore.PacsCallingAe;
-            CalledAe = _optionsStore.PacsCalledAe;
-            FolderPathFull = _optionsStore.PacsFolderPath;
+            _isInitializing = true;
+            try
+            {
+                ServerIp = _optionsStore.PacsServerIp;
+                ServerPort = _optionsStore.PacsServerPort;
+                CallingAe = _optionsStore.PacsCallingAe;
+                CalledAe = _optionsStore.PacsCalledAe;
+                FolderPathFull = _optionsStore.PacsFolderPath;
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
+        }
+
+        partial void OnServerIpChanged(string value)
+        {
+            if (!_isInitializing)
+                _optionsStore.SetPacsServerIp(value);
+        }
+
+        partial void OnServerPortChanged(string value)
+        {
+            if (!_isInitializing)
+                _optionsStore.SetPacsServerPort(value);
+        }
+
+        partial void OnCallingAeChanged(string value)
+        {
+            if (!_isInitializing)
+                _optionsStore.SetPacsCallingAe(value);
+        }
+
+        partial void OnCalledAeChanged(string value)
+        {
+            if (!_isInitializing)
+                _optionsStore.SetPacsCalledAe(value);
         }
 
 
@@ -325,8 +358,10 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                     return (foundStudies.Values.ToList(), invalidCount);
                 });
 
-                foreach (var study in studies)
+                for (var i = 0; i < studies.Count; i++)
                 {
+                    var study = studies[i];
+                    study.Number = i + 1;
                     study.PropertyChanged += PreviewStudy_PropertyChanged;
                     PreviewStudies.Add(study);
                 }

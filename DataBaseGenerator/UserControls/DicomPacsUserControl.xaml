@@ -14,317 +14,321 @@
         <convert:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
     </UserControl.Resources>
 
-
     <Border
-        Grid.Row="0"
         Margin="5"
         BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
         BorderThickness="4">
-
-
         <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <!--  Настройки PACS  -->
-            <Border
-                Grid.Row="0"
-                Margin="5"
-                Padding="10"
-                BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                BorderThickness="4">
-
-                <Grid x:Name="ConnectingBlock">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <!--  Параметры подключения  -->
-                    <StackPanel Grid.Column="0" Margin="4">
-                        <TextBlock FontWeight="DemiBold" Text="Клиент — AE Title:" />
-                        <TextBox
-                            Margin="0,4,0,0"
-                            mah:TextBoxHelper.Watermark="Calling AE"
-                            Text="{Binding CallingAe, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Margin="4">
-                        <TextBlock FontWeight="DemiBold" Text="Сервер IP:" />
-                        <TextBox
-                            Margin="0,4,0,0"
-                            mah:TextBoxHelper.Watermark="IP сервера"
-                            Text="{Binding ServerIp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Margin="4">
-                        <TextBlock FontWeight="DemiBold" Text="Сервер Port:" />
-                        <TextBox
-                            Margin="0,4,0,0"
-                            mah:TextBoxHelper.Watermark="Порт"
-                            Text="{Binding ServerPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="3" Margin="4">
-                        <TextBlock FontWeight="DemiBold" Text="Сервер — AE Title:" />
-                        <TextBox
-                            Margin="0,4,0,0"
-                            mah:TextBoxHelper.Watermark="Called AE"
-                            Text="{Binding CalledAe, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-
-                    <!--  Папка с файлами  -->
-                    <Grid
-                        Grid.Row="1"
-                        Grid.ColumnSpan="4"
-                        Margin="4,8,4,4">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Margin="0,0,10,0"
-                            VerticalAlignment="Center"
-                            FontWeight="DemiBold"
-                            Text="Папка:" />
-
-                        <TextBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            mah:TextBoxHelper.Watermark="Выберите папку с DICOM-файлами"
-                            Text="{Binding FolderPathShort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTip="{Binding FolderPathFull}" />
-
-                        <Button
-                            Grid.Column="2"
-                            Width="35"
-                            Height="30"
-                            Margin="6,0,0,0"
-                            Padding="1"
-                            Background="{DynamicResource MahApps.Brushes.Accent}"
-                            Command="{Binding BrowseDatabaseCommand}"
-                            Content="📁"
-                            ToolTip="Выбрать папку" />
-                    </Grid>
-
-                    <!--  Действия с подключением  -->
-                    <StackPanel
-                        Grid.Row="2"
-                        Grid.ColumnSpan="4"
-                        Margin="4,6,4,0"
-                        HorizontalAlignment="Right"
-                        Orientation="Horizontal">
-
-                        <Button
-                            Height="30"
-                            MinWidth="100"
-                            Margin="0,0,8,0"
-                            Background="{DynamicResource MahApps.Brushes.Accent}"
-                            Command="{Binding SavePacsConfigurationsCommand}"
-                            Content="Save" />
-
-                        <Button
-                            Height="30"
-                            MinWidth="80"
-                            Background="{DynamicResource MahApps.Brushes.Accent}"
-                            Command="{Binding EchoCommand}"
-                            Content="Echo"
-                            ToolTip="Проверить подключение к PACS" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!--  Предпросмотр: занимает всё оставшееся место  -->
-            <Border
-                Grid.Row="1"
-                Margin="5,0"
-                Padding="10"
-                BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                BorderThickness="4">
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <!--  Заголовок и управление выбором  -->
-                    <Grid Grid.Row="0" Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <WrapPanel Margin="0,5,0,0">
-                            <TextBlock FontWeight="DemiBold" Text="Исследований: " />
-                            <TextBlock
-                                Margin="0,0,20,0"
-                                FontWeight="DemiBold"
-                                Text="{Binding PreviewStudyCount}" />
-
-                            <TextBlock FontWeight="DemiBold" Text="Файлов всего: " />
-                            <TextBlock
-                                Margin="0,0,20,0"
-                                FontWeight="DemiBold"
-                                Text="{Binding PreviewFileCount}" />
-
-                            <TextBlock FontWeight="DemiBold" Text="К отправке: " />
-                            <TextBlock
-                                Margin="0,0,20,0"
-                                FontWeight="DemiBold"
-                                Text="{Binding SelectedFileCount}" />
-
-                            <CheckBox
-                                VerticalAlignment="Center"
-                                Content="Выбрать все"
-                                FontWeight="DemiBold"
-                                IsChecked="{Binding AreAllStudiesSelected, Mode=TwoWay}" />
-                        </WrapPanel>
-
-                        <Button
-                            Grid.Column="1"
-                            Width="130"
-                            Height="34"
-                            Margin="10,0,0,0"
-                            VerticalAlignment="Center"
-                            Background="{DynamicResource MahApps.Brushes.Accent}"
-                            Command="{Binding PreviewStudiesCommand}"
-                            Content="Preview" />
-                    </Grid>
-
-                    <Border
-                        Grid.Row="1"
-                        Margin="-10"
-                        BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                        BorderThickness="0,4,0,0">
-                        <DataGrid
-                            Grid.Row="1"
-                            AutoGenerateColumns="False"
-                            CanUserAddRows="False"
-                            CanUserDeleteRows="False"
-                            CanUserReorderColumns="False"
-                            CanUserSortColumns="False"
-                            EnableColumnVirtualization="True"
-                            EnableRowVirtualization="True"
-                            GridLinesVisibility="All"
-                            HeadersVisibility="Column"
-                            HorizontalGridLinesBrush="#FF8A8A8A"
-                            IsReadOnly="False"
-                            ItemsSource="{Binding PreviewStudies}"
-                            SelectionMode="Extended">
-
-                            <DataGrid.Columns>
-                                <DataGridTemplateColumn Width="65" Header="Выбор">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <CheckBox
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-
-                                <DataGridTextColumn
-                                    Width="2*"
-                                    Binding="{Binding PatientName}"
-                                    Header="Пациент"
-                                    IsReadOnly="True" />
-
-                                <DataGridTextColumn
-                                    Width="110"
-                                    Binding="{Binding PatientId}"
-                                    Header="ID пациента"
-                                    IsReadOnly="True" />
-
-                                <DataGridTextColumn
-                                    Width="110"
-                                    Binding="{Binding StudyDate}"
-                                    Header="Дата"
-                                    IsReadOnly="True" />
-
-                                <DataGridTextColumn
-                                    Width="3*"
-                                    Binding="{Binding StudyInstanceUid}"
-                                    Header="ID исследования"
-                                    IsReadOnly="True" />
-
-                                <DataGridTextColumn
-                                    Width="75"
-                                    Binding="{Binding FileCount}"
-                                    Header="Файлы"
-                                    IsReadOnly="True" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Border>
-                </Grid>
-            </Border>
-
-            <!--  Статус и отправка  -->
-            <Grid Grid.Row="2" Margin="5">
-
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
+                <!--  Основной блок: настройки PACS, директория и предпросмотр  -->
                 <Border
-                    x:Name="OutputText"
-                    MinHeight="42"
-                    Padding="8"
-                    VerticalAlignment="Center"
+                    Grid.Row="0"
+                    Margin="0,0,0,12"
+                    Padding="10"
                     BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                    BorderThickness="4">
+                    BorderThickness="2"
+                    CornerRadius="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                    <TextBox
-                        Height="40"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        BorderThickness="0"
-                        FontSize="18"
-                        IsReadOnly="True"
-                        Text="{Binding ServerOutputText, UpdateSourceTrigger=PropertyChanged}"
-                        TextWrapping="Wrap"
-                        VerticalScrollBarVisibility="Auto" />
+                        <!--  Параметры подключения и Echo  -->
+                        <Grid x:Name="ConnectingBlock" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock FontWeight="DemiBold" Text="Клиент — AE Title" />
+                                <TextBox
+                                    Height="30"
+                                    Margin="0,4,0,0"
+                                    VerticalContentAlignment="Center"
+                                    mah:TextBoxHelper.Watermark="Calling AE"
+                                    Text="{Binding CallingAe, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                <TextBlock FontWeight="DemiBold" Text="Сервер IP" />
+                                <TextBox
+                                    Height="30"
+                                    Margin="0,4,0,0"
+                                    VerticalContentAlignment="Center"
+                                    mah:TextBoxHelper.Watermark="IP сервера"
+                                    Text="{Binding ServerIp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                <TextBlock FontWeight="DemiBold" Text="Сервер Port" />
+                                <TextBox
+                                    Height="30"
+                                    Margin="0,4,0,0"
+                                    VerticalContentAlignment="Center"
+                                    mah:TextBoxHelper.Watermark="Порт"
+                                    Text="{Binding ServerPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                                <TextBlock FontWeight="DemiBold" Text="Сервер — AE Title" />
+                                <TextBox
+                                    Height="30"
+                                    Margin="0,4,0,0"
+                                    VerticalContentAlignment="Center"
+                                    mah:TextBoxHelper.Watermark="Called AE"
+                                    Text="{Binding CalledAe, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <Button
+                                Grid.Column="4"
+                                Height="30"
+                                MinWidth="90"
+                                Margin="0,20,0,0"
+                                VerticalAlignment="Bottom"
+                                Background="{DynamicResource MahApps.Brushes.Accent}"
+                                Command="{Binding EchoCommand}"
+                                Content="Echo"
+                                ToolTip="Проверить подключение к PACS" />
+                        </Grid>
+
+                        <!--  Директория с файлами, Выбрать и Просмотр файлов  -->
+                        <Grid Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Grid.ColumnSpan="2"
+                                FontWeight="DemiBold"
+                                Text="Директория с файлами" />
+
+                            <TextBox
+                                Grid.Row="1"
+                                Height="30"
+                                Margin="0,4,8,0"
+                                VerticalContentAlignment="Center"
+                                mah:TextBoxHelper.Watermark="Выберите директорию с DICOM-файлами"
+                                IsReadOnly="True"
+                                Text="{Binding FolderPathShort, Mode=OneWay}"
+                                ToolTip="{Binding FolderPathFull}" />
+
+                            <Button
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Height="30"
+                                MinWidth="140"
+                                Margin="0,4,0,0"
+                                Background="{DynamicResource MahApps.Brushes.Accent}"
+                                Command="{Binding BrowseDatabaseCommand}"
+                                Content="Выбрать ..." />
+
+                            <Button
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Height="30"
+                                MinWidth="140"
+                                Margin="0,8,0,0"
+                                Background="{DynamicResource MahApps.Brushes.Accent}"
+                                Command="{Binding PreviewStudiesCommand}"
+                                Content="Просмотр файлов" />
+                        </Grid>
+
+                        <!--  Счётчики и выбор всех  -->
+                        <Grid Grid.Row="2" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="10,4"
+                                    BorderBrush="{DynamicResource MahApps.Brushes.Gray6}"
+                                    BorderThickness="1"
+                                    CornerRadius="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Исследований: " />
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding PreviewStudyCount}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="10,4"
+                                    BorderBrush="{DynamicResource MahApps.Brushes.Gray6}"
+                                    BorderThickness="1"
+                                    CornerRadius="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Файлов всего: " />
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding PreviewFileCount}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    Padding="10,4"
+                                    BorderBrush="{DynamicResource MahApps.Brushes.Gray6}"
+                                    BorderThickness="1"
+                                    CornerRadius="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="К отправке: " />
+                                        <TextBlock
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource MahApps.Brushes.Accent}"
+                                            Text="{Binding SelectedFileCount}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <CheckBox
+                                    Margin="10,0"
+                                    VerticalAlignment="Center"
+                                    Content="Выбрать все"
+                                    FontWeight="SemiBold"
+                                    IsChecked="{Binding AreAllStudiesSelected, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!--  Таблица исследований  -->
+                        <Border
+                            Grid.Row="3"
+                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                            BorderThickness="2"
+                            CornerRadius="1">
+                            <DataGrid
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                CanUserDeleteRows="False"
+                                CanUserReorderColumns="False"
+                                CanUserSortColumns="False"
+                                EnableColumnVirtualization="True"
+                                EnableRowVirtualization="True"
+                                GridLinesVisibility="All"
+                                HeadersVisibility="Column"
+                                HorizontalGridLinesBrush="#FF8A8A8A"
+                                IsReadOnly="False"
+                                ItemsSource="{Binding PreviewStudies}"
+                                SelectionMode="Extended">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn
+                                        Width="50"
+                                        Binding="{Binding Number}"
+                                        CanUserResize="False"
+                                        Header="№"
+                                        IsReadOnly="True" />
+
+                                    <DataGridTemplateColumn
+                                        Width="40"
+                                        CanUserResize="False"
+                                        Header="">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn
+                                        Width="2*"
+                                        MinWidth="100"
+                                        Binding="{Binding PatientName}"
+                                        Header="Пациент"
+                                        IsReadOnly="True" />
+
+                                    <DataGridTextColumn
+                                        Width="110"
+                                        MinWidth="90"
+                                        Binding="{Binding PatientId}"
+                                        Header="ID пациента"
+                                        IsReadOnly="True" />
+
+                                    <DataGridTextColumn
+                                        Width="110"
+                                        MinWidth="100"
+                                        Binding="{Binding StudyDate}"
+                                        Header="Дата"
+                                        IsReadOnly="True" />
+
+                                    <DataGridTextColumn
+                                        Width="3*"
+                                        MinWidth="100"
+                                        Binding="{Binding StudyInstanceUid}"
+                                        Header="ID исследования"
+                                        IsReadOnly="True" />
+
+                                    <DataGridTextColumn
+                                        Width="*"
+                                        MinWidth="50"
+                                        Binding="{Binding FileCount}"
+                                        Header="Файлы"
+                                        IsReadOnly="True" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
                 </Border>
 
-                <Button
-                    Grid.Column="1"
-                    Width="120"
-                    Height="42"
-                    Margin="10,0,0,0"
-                    Background="{DynamicResource MahApps.Brushes.Accent}"
-                    Command="{Binding SendDicomImageCommand}"
-                    Content="Send" />
+                <!--  Отправка и статус  -->
+                <Grid Grid.Row="1" Margin="0,0,0,5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Button
+                        Height="30"
+                        MinWidth="150"
+                        HorizontalAlignment="Right"
+                        Background="{DynamicResource MahApps.Brushes.Accent}"
+                        Command="{Binding SendDicomImageCommand}"
+                        Content="Отправить" />
+
+                    <Border
+                        x:Name="OutputText"
+                        Grid.Row="1"
+                        Margin="0,10,0,0"
+                        BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                        BorderThickness="3"
+                        CornerRadius="1">
+                        <TextBox
+                            Height="54"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            BorderThickness="0"
+                            FontSize="16"
+                            IsReadOnly="True"
+                            Text="{Binding ServerOutputText, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto" />
+                    </Border>
+                </Grid>
             </Grid>
 
             <!--  Блокировка интерфейса во время операции  -->
             <Grid
-                Grid.Row="0"
-                Grid.RowSpan="3"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
+                Panel.ZIndex="10"
                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">
-
                 <Border
                     Background="White"
                     CornerRadius="1"
                     Opacity="0.7">
-
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <mah:ProgressRing
                             Width="100"
@@ -340,6 +344,7 @@
                             FontWeight="Bold"
                             Foreground="{DynamicResource MahApps.Brushes.AccentBase}"
                             Text="{Binding CurrentProgress, StringFormat='{}{0}%'}" />
+
                         <TextBlock
                             Margin="0,30,0,0"
                             HorizontalAlignment="Center"
@@ -349,8 +354,10 @@
                             Text="{Binding BusyMessage}" />
                     </StackPanel>
                 </Border>
+
                 <Button
-                    Height="50"
+                    Height="40"
+                    MinWidth="120"
                     Margin="5"
                     VerticalAlignment="Bottom"
                     Background="{DynamicResource MahApps.Brushes.Accent}"
@@ -359,5 +366,4 @@
             </Grid>
         </Grid>
     </Border>
-
 </UserControl>
