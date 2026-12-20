@@ -1,8 +1,9 @@
 using System;
-using System.Threading;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
+using DataBaseGenerator.UI.Wpf.View;
 
 namespace DataBaseGenerator.UI.Wpf.Training
 {
@@ -63,12 +64,13 @@ namespace DataBaseGenerator.UI.Wpf.Training
         /// <summary>
         /// Тряска главного окна и случайная цитата после полного удаления таблиц.
         /// </summary>
-        public static void OnAllTablesDeletedAsync()
+        public static async Task OnAllTablesDeletedAsync()
         {
-            var window = Application.Current?.MainWindow;
+            var window = Application.Current?.Windows.OfType<MainWindow>().FirstOrDefault(w => w.IsVisible)
+                ?? Application.Current?.MainWindow;
             if (window != null)
             {
-                ShakeWindowAsync(window);
+                await ShakeWindowAsync(window);
             }
 
             var message = DeleteAllQuotes[Rng.Next(DeleteAllQuotes.Length)];
@@ -91,68 +93,31 @@ namespace DataBaseGenerator.UI.Wpf.Training
             MessageBox.Show("У тебя все получится ;) !!!");
         }
 
-        /// <summary>
-        /// Тряска примерно на секунду: амплитуда затухает, направление чередуется,
-        /// поэтому окно заметно дёргается, а не просто моргает.
-        /// </summary>
-        private static async Task ShakeWindowAsync1(Window window, int steps = 40, int amplitude = 30, int delay = 25)
+        public static async Task ShakeWindowAsync(Window window, int times = 20, int amplitude = 20, int delay = 25)
         {
-            if (window.WindowState == WindowState.Maximized && window.Content is UIElement content)
+            if (window.WindowState != WindowState.Normal)
             {
-                var originalTransform = content.RenderTransform;
-                var shakeTransform = new TranslateTransform();
-                content.RenderTransform = shakeTransform;
-
-                for (int i = 0; i < steps; i++)
-                {
-                    var offset = Decay(amplitude, i, steps);
-                    shakeTransform.X = i % 2 == 0 ? offset : -offset;
-                    shakeTransform.Y = i % 2 == 0 ? -offset / 2 : offset / 2;
-                    await Task.Delay(delay);
-                }
-
-                content.RenderTransform = originalTransform;
                 return;
             }
 
             var originalLeft = window.Left;
             var originalTop = window.Top;
 
-            for (int i = 0; i < steps; i++)
+            try
             {
-                var offset = Decay(amplitude, i, steps);
-                window.Left = originalLeft + (i % 2 == 0 ? offset : -offset);
-                window.Top = originalTop + (i % 2 == 0 ? -offset / 2 : offset / 2);
+                for (int i = 0; i < times; i++)
+                {
+                    window.Left = originalLeft + Rng.Next(-amplitude, amplitude + 1);
+                    window.Top = originalTop + Rng.Next(-amplitude, amplitude + 1);
 
-                await Task.Delay(delay);
+                    await Task.Delay(delay);
+                }
             }
-
-            window.Left = originalLeft;
-            window.Top = originalTop;
-        }
-
-        private static int Decay(int amplitude, int step, int steps)
-        {
-            return (int)Math.Round(amplitude * (1.0 - (double)step / steps));
-        }
-
-        private static void ShakeWindowAsync(Window window, int times = 15, int amplitude = 15, int delay = 20)
-        {
-            var originalLeft = window.Left;
-            var originalTop = window.Top;
-
-            var random = new Random();
-
-            for (int i = 0; i < times; i++)
+            finally
             {
-                window.Left = originalLeft + random.Next(-amplitude, amplitude);
-                window.Top = originalTop + random.Next(-amplitude, amplitude);
-
-                Thread.Sleep(delay);
+                window.Left = originalLeft;
+                window.Top = originalTop;
             }
-
-            window.Left = originalLeft;
-            window.Top = originalTop;
         }
     }
 }

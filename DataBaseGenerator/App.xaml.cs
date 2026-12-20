@@ -78,6 +78,7 @@ namespace DataBaseGenerator.UI.Wpf
                 }
 
                 var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+                MainWindow = mainWindow;
                 mainWindow.Show();
 
                 mainWindow.Closed += (_, _) => Shutdown();
