@@ -21,7 +21,6 @@ namespace DataBaseGenerator.UI.Wpf.UserControls
             Loaded += (_, _) =>
             {
                 MysqlPasswordBox.Password = ViewModel.Settings.MySqlPassword;
-                OrthancPasswordBox.Password = ViewModel.Settings.OrthancPassword;
             };
         }
 
@@ -31,10 +30,5 @@ namespace DataBaseGenerator.UI.Wpf.UserControls
                 viewModel.Settings.MySqlPassword = ((PasswordBox)sender).Password;
         }
 
-        private void OrthancPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SettingsViewModel viewModel)
-                viewModel.Settings.OrthancPassword = ((PasswordBox)sender).Password;
-        }
     }
 }

@@ -1,16 +1,11 @@
 ﻿using System;
-using System.IO;
 using System.Windows;
-using DataBaseGenerator.Core.LiteDbGenerator.Contracts;
-using DataBaseGenerator.Core.LiteDbGenerator.Data;
-using DataBaseGenerator.Core.LiteDbGenerator.Services;
 using DataBaseGenerator.UI.Wpf.Licensing;
 using DataBaseGenerator.UI.Wpf.Service;
 using DataBaseGenerator.UI.Wpf.UserControls;
 using DataBaseGenerator.UI.Wpf.View;
 using DataBaseGenerator.UI.Wpf.ViewModel;
 using DataBaseGenerator.UI.Wpf.ViewModel.Options;
-using FellowOakDicom;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
@@ -25,12 +20,6 @@ namespace DataBaseGenerator.UI.Wpf
         private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
         private readonly IHost _host;
         private readonly ApplicationSettingsService _settingsService;
-
-        public static IStudyStorageModule SharedStorage { get; set; }
-        public static IPlannedStudyStorageModule PlannedStorage { get; private set; }
-        public static bool IsSharedStorageReadOnly { get; private set; } = true;
-        public static event Action<bool>? SharedStorageModeChanged;
-
 
         public static T GetService<T>()
         where T : class
@@ -49,69 +38,27 @@ namespace DataBaseGenerator.UI.Wpf
 
             _settingsService = new ApplicationSettingsService();
 
-            var dataDirectory = Path.Combine(AppContext.BaseDirectory, "LiteDataBase");
-            if (!Directory.Exists(dataDirectory))
-                Directory.CreateDirectory(dataDirectory);
-
-            var dbPath = Path.Combine(dataDirectory, "patients.db");
-            var plannedDbPath = Path.Combine(dataDirectory, "planned_studies.db");
-
-            SharedStorage = new LiteDbStudyStorageModule(dbPath, true);
-            PlannedStorage = new LiteDbPlannedStudyStorageModule(plannedDbPath, true);
-
             var hostBuilder = Host.CreateDefaultBuilder()
                 .ConfigureServices((_, services) =>
                 {
-                    services.AddSingleton<IStudyApplicationService, StudyApplicationService>();
                     services.AddSingleton(this);
                     services.AddSingleton<GenerationOptionsStore>();
                     services.AddSingleton<MainViewModel>();
                     services.AddSingleton<MySqlGeneratorViewModel>();
-                    services.AddSingleton<LiteDbGeneratorViewModel>();
-                    services.AddSingleton<LiteDbStudiesTableViewModel>();
-                    services.AddSingleton<LiteDbPlannedStudiesViewModel>();
-                    services.AddSingleton<LiteDbViewerViewModel>();
-                    services.AddSingleton<DeliveryJournalViewModel>();
-                    services.AddSingleton<OrthancWorklistViewModel>();
-                    services.AddSingleton<FileGeneratorViewModel>();
-                    services.AddSingleton<DicomReaderViewModel>();
-                    services.AddSingleton<DicomPacsViewModel>();
-                    services.AddSingleton<DicomFileParserViewModel>();
                     services.AddTransient<DialogMessageWindow>();
                     services.AddTransient<MainWindow>();
                     services.AddTransient<SpecificationWindow>();
                     services.AddSingleton(_settingsService);
                     services.AddSingleton<SettingsViewModel>();
                     services.AddSingleton<SettingsUserControl>();
-                    });
+                });
 
             _host = hostBuilder.Build();
-            ApplySavedLiteDbPaths();
         }
 
-        private void ApplySavedLiteDbPaths()
-        {
-            if (_host.Services.GetService(typeof(GenerationOptionsStore)) is not GenerationOptionsStore store)
-                return;
-
-            if (File.Exists(store.PatientsDatabasePath))
-                UpdateSharedStorage(store.PatientsDatabasePath, true);
-
-            if (File.Exists(store.PlannedStudiesDatabasePath))
-                UpdatePlannedStorage(store.PlannedStudiesDatabasePath, true);
-        }
-                
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            
-            DicomDictionary.Default.Add(new DicomDictionaryEntry(
-                new DicomTag(0x0031, 0x0201),
-                "EffectiveDose",
-                "EffectiveDose",
-                DicomVM.VM_1,
-                false,
-                DicomVR.DS));
 
             try
             {
@@ -148,43 +95,6 @@ namespace DataBaseGenerator.UI.Wpf
         {
             _host.Dispose();
             base.OnExit(e);
-        }
-
-        public static void UpdateSharedStorage(string dbPath, bool readOnly)
-        {
-            SharedStorage?.Dispose();
-            SharedStorage = new LiteDbStudyStorageModule(dbPath, readOnly);
-            IsSharedStorageReadOnly = readOnly;
-            _logger.Info($"SharedStorage updated: {dbPath}, ReadOnly: {readOnly}");
-
-            SharedStorageModeChanged?.Invoke(readOnly);
-        }
-
-        public static IStudyStorageModule GetSharedStorage()
-        {
-            if (SharedStorage == null)
-            {
-                var dbPath = Path.Combine(AppContext.BaseDirectory, "LiteDataBase", "patients.db");
-                SharedStorage = new LiteDbStudyStorageModule(dbPath, true);
-            }
-            return SharedStorage;
-        }
-
-        public static void UpdatePlannedStorage(string dbPath, bool readOnly)
-        {
-            PlannedStorage?.Dispose();
-            PlannedStorage = new LiteDbPlannedStudyStorageModule(dbPath, readOnly);
-            _logger.Info($"PlannedStorage updated: {dbPath}, ReadOnly: {readOnly}");
-        }
-
-        public static IPlannedStudyStorageModule GetPlannedStorage()
-        {
-            if (PlannedStorage == null)
-            {
-                var dbPath = Path.Combine(AppContext.BaseDirectory, "LiteDataBase", "planned_studies.db");
-                PlannedStorage = new LiteDbPlannedStudyStorageModule(dbPath, true);
-            }
-            return PlannedStorage;
         }
     }
 }
