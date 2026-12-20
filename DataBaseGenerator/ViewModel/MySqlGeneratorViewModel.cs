@@ -985,7 +985,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                     UpdateText = "All Tables Deletion completed";
                     _logger.Info("DeleteAllTablesAsync: SUCCESS - All tables cleared");
 
-                    await TrainingEasterEggs.OnAllTablesDeletedAsync();
+                    TrainingEasterEggs.OnAllTablesDeletedAsync();
                 }
                 else if (!patientsDeleted && worklistsDeleted)
                 {

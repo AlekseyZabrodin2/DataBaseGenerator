@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
@@ -62,12 +63,12 @@ namespace DataBaseGenerator.UI.Wpf.Training
         /// <summary>
         /// Тряска главного окна и случайная цитата после полного удаления таблиц.
         /// </summary>
-        public static async Task OnAllTablesDeletedAsync()
+        public static void OnAllTablesDeletedAsync()
         {
             var window = Application.Current?.MainWindow;
             if (window != null)
             {
-                await ShakeWindowAsync(window);
+                ShakeWindowAsync(window);
             }
 
             var message = DeleteAllQuotes[Rng.Next(DeleteAllQuotes.Length)];
@@ -94,7 +95,7 @@ namespace DataBaseGenerator.UI.Wpf.Training
         /// Тряска примерно на секунду: амплитуда затухает, направление чередуется,
         /// поэтому окно заметно дёргается, а не просто моргает.
         /// </summary>
-        private static async Task ShakeWindowAsync(Window window, int steps = 40, int amplitude = 30, int delay = 25)
+        private static async Task ShakeWindowAsync1(Window window, int steps = 40, int amplitude = 30, int delay = 25)
         {
             if (window.WindowState == WindowState.Maximized && window.Content is UIElement content)
             {
@@ -133,6 +134,25 @@ namespace DataBaseGenerator.UI.Wpf.Training
         private static int Decay(int amplitude, int step, int steps)
         {
             return (int)Math.Round(amplitude * (1.0 - (double)step / steps));
+        }
+
+        private static void ShakeWindowAsync(Window window, int times = 15, int amplitude = 15, int delay = 20)
+        {
+            var originalLeft = window.Left;
+            var originalTop = window.Top;
+
+            var random = new Random();
+
+            for (int i = 0; i < times; i++)
+            {
+                window.Left = originalLeft + random.Next(-amplitude, amplitude);
+                window.Top = originalTop + random.Next(-amplitude, amplitude);
+
+                Thread.Sleep(delay);
+            }
+
+            window.Left = originalLeft;
+            window.Top = originalTop;
         }
     }
 }

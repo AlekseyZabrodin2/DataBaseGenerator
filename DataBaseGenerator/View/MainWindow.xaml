@@ -51,6 +51,34 @@
             <Border>
                 <StackPanel>
                     <Menu x:Name="ContextMenu">
+                        <MenuItem
+                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                            Command="{Binding SwitchToMySqlCommand}"
+                            Header="Главная" />
+                        <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Файл">
+                            <MenuItem Header="Новый (Ctrl + N)" />
+                            <MenuItem Header="Открыть (Ctrl + Open)" />
+                            <MenuItem Header="Сохранить (Ctrl + S)" />
+                            <MenuItem Header="Сохранить как... (Ctrl + N)" />
+                            <MenuItem Header="Печать (Ctrl + P)" />
+                            <MenuItem Command="{Binding HotkeyExitFromProgramCommand}" Header="Выход (Alt + X)" />
+                        </MenuItem>
+                        <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Вид">
+                            <MenuItem Header="Поверх всех окон" />
+                            <MenuItem Header="Вкладки во весь Экран" />
+                            <MenuItem Header="Масштаб текста">
+                                <MenuItem Header="Крупнее" />
+                                <MenuItem Header="Мельче" />
+                                <MenuItem Header="Восстановить масштаб..." />
+                            </MenuItem>
+                            <MenuItem Header="Свернуть все окна" />
+                        </MenuItem>
+                        <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Опции">
+                            <MenuItem Header="Настройки..." />
+                            <MenuItem Header="Импортировать" />
+                            <MenuItem Header="Экспортировать" />
+                            <MenuItem Header="Удалить программу" />
+                        </MenuItem>
                         <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="WorkLists">
                             <MenuItem
                                 Command="{Binding SwitchToMySqlCommand}"
