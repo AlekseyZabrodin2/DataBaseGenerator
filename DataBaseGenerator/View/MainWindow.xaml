@@ -57,63 +57,6 @@
                                 Header="MySql - WorkList"
                                 IsCheckable="True"
                                 IsChecked="{Binding IsMySqlMode, Mode=OneWay}" />
-                            <MenuItem
-                                Command="{Binding SwitchToOrthancWorklistCommand}"
-                                Header="Orthanc - WorkList"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsOrthancWorklistMode, Mode=OneWay}" />
-                        </MenuItem>
-                        <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="LiteDB">
-                            <MenuItem
-                                Command="{Binding ShowPatientsTableCommand}"
-                                Header="LiteDB - Patients"
-                                IsCheckable="True"
-                                IsChecked="{Binding ShowPatients, Mode=OneWay}"
-                                IsEnabled="{Binding SelectedDatabaseTab.HasPatientsTable}" />
-                            <MenuItem
-                                Command="{Binding ShowStudiesTableCommand}"
-                                Header="LiteDB - Studies"
-                                IsCheckable="True"
-                                IsChecked="{Binding ShowStudies, Mode=OneWay}"
-                                IsEnabled="{Binding SelectedDatabaseTab.HasStudiesTable}" />
-                            <MenuItem
-                                Command="{Binding SwitchToPlannedStudiesCommand}"
-                                Header="LiteDB - Planned studies"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsLiteDbPlannedStudiesMode, Mode=OneWay}" />
-                            <MenuItem
-                                Command="{Binding SwitchToDeliveryJournalCommand}"
-                                Header="LiteDB - Delivery journal"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsDeliveryJournalMode, Mode=OneWay}" />
-                            <Separator />
-                            <MenuItem
-                                Command="{Binding ShowLiteDbViewerCommand}"
-                                Header="Просмотр LiteDB"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsLiteDbViewerMode, Mode=OneWay}" />
-                        </MenuItem>
-                        <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Dicom Generator">
-                            <MenuItem
-                                Command="{Binding SwitchToDicomGenerateCommand}"
-                                Header="DICOM generate"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsDicomGenerateMode, Mode=OneWay}" />
-                            <MenuItem
-                                Command="{Binding SwitchToDicomReaderCommand}"
-                                Header="DICOM reader"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsDicomReaderMode, Mode=OneWay}" />
-                            <MenuItem
-                                Command="{Binding SwitchToDicomPacsCommand}"
-                                Header="PACS mover"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsDicomPacsMode, Mode=OneWay}" />
-                            <MenuItem
-                                Command="{Binding SwitchToDicomParseCommand}"
-                                Header="DICOM parser"
-                                IsCheckable="True"
-                                IsChecked="{Binding IsDicomParseMode, Mode=OneWay}" />
                         </MenuItem>
 
                         <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Tools">
@@ -125,6 +68,14 @@
                             <MenuItem Header="SHA-256">
                                 <MenuItem Command="{Binding ToolMessageCommand}" Header="Не нажимать" />
                             </MenuItem>
+                        </MenuItem>
+
+                        <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Плагины">
+                            <MenuItem Header="Плагин мастерства" />
+                            <MenuItem Header="Просто плагин" />
+                            <MenuItem Header="Бла-Бла плагин" />
+                            <MenuItem Header="Управление плагинами" />
+                            <MenuItem Header="Открыть папку плагинов" />
                         </MenuItem>
 
                         <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Help">

@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
+using DataBaseGenerator.UI.Wpf.Training;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataBaseGenerator.Core.GeneratorRules.Patient;
@@ -209,11 +210,11 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                 }
                 else if (value == Gender[1])
                 {
-                    value = "F";
+                    value = "O";
                 }
                 else if (value == Gender[2])
                 {
-                    value = "O";
+                    value = "F";
                 }
                 SetProperty(ref _gender, value);
             }
@@ -499,7 +500,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                 _logger.Info("AddPatientAsync: GenerateAsync completed successfully");
 
                 generationFailed = !await RefreshPatientsAsync();
-                //LolMessageForPatientCount(SetPatientCount);
+                LolMessageForPatientCount(SetPatientCount.Value);
 
                 if (!generationFailed)
                     _logger.Info("AddPatientAsync: SUCCESS, UpdateText = {UpdateText}", UpdateText);
@@ -923,7 +924,8 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         [RelayCommand]
         private async Task ConnectDBAsync()
         {
-            await MySqlRespondsAsync();                
+            TrainingEasterEggs.ShowFakeConnectMessages();
+            await Task.CompletedTask;                
         }
 
         private async Task<bool> MySqlRespondsAsync()
@@ -982,6 +984,8 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                 {
                     UpdateText = "All Tables Deletion completed";
                     _logger.Info("DeleteAllTablesAsync: SUCCESS - All tables cleared");
+
+                    await TrainingEasterEggs.OnAllTablesDeletedAsync();
                 }
                 else if (!patientsDeleted && worklistsDeleted)
                 {
@@ -1013,9 +1017,27 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         [RelayCommand]
         public void ClosingDialogWindow()
         {
-            //_mediaPlayer.Open(new Uri(PathToResourceAudio));
-            //_mediaPlayer.Play();
+            _mediaPlayer.Open(new Uri(PathToResourceAudio));
+            _mediaPlayer.Play();
             _dialogMessage.Close();
+        }
+
+        [RelayCommand]
+        public void OpenWebPage()
+        {
+            var url = "http://localhost:5289";
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось открыть веб-страницу: " + ex.Message);
+            }
         }
 
         [RelayCommand]
@@ -1080,6 +1102,10 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         {
             _logger.Info(">>> AddOnePatientAsync: START");
 
+            var donFatherMessage = TrainingEasterEggs.AskDonFather(Path.Combine(ExeDirectory, _godFatherAudioDir))
+                ? "Уважение восстановлено. Операция отменена."
+                : string.Empty;
+
             try
             {
                 StartBusy("Генерация пациента...");
@@ -1120,7 +1146,11 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
 
                 CleareFields();
 
-                UpdateText = "Пациент добавлен";
+                UpdateText = !string.IsNullOrEmpty(donFatherMessage)
+                    ? donFatherMessage
+                    : "Пациент добавлен";
+
+                TrainingEasterEggs.MaybeShowLazyException();
 
                 _logger.Info("AddOnePatientAsync: SUCCESS, UpdateText = {UpdateText}", UpdateText);
             }
@@ -1132,7 +1162,17 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             catch (Exception ex)
             {
                 _logger.Error(ex, "AddOnePatientAsync: UNEXPECTED ERROR - {Message}", ex.Message);
-                UpdateText = $"Пациент не добавлен {ex.Message}";
+
+                if (string.IsNullOrEmpty(AddFamily) || string.IsNullOrEmpty(AddName) || string.IsNullOrEmpty(AddMiddleName))
+                {
+                    CleareFields();
+                    UpdateText = "Создан пациент-призрак. Поздравляю!";
+                    return;
+                }
+
+                UpdateText = !string.IsNullOrEmpty(donFatherMessage)
+                    ? donFatherMessage
+                    : $"Пациент не добавлен {ex.Message}";
             }
             finally
             {

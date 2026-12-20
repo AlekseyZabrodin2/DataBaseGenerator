@@ -54,6 +54,12 @@
 	  <None Update="License\**\*">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
+	  <None Include="..\DataBaseGenerator.Core\MySqlGenerator\Resources\NoNo.mp3" Link="Resources\NoNo.mp3">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Include="..\DataBaseGenerator.Core\MySqlGenerator\Resources\GodFatherAudio.mp3" Link="Resources\GodFatherAudio.mp3">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
 	  <Folder Include="DicomGeneratorTestData\DX\" />
 	  <Folder Include="DicomGeneratorTestData\MG\" />
 	  <Folder Include="DicomGeneratorTestData\SR\" />
