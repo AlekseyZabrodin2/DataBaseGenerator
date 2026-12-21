@@ -1,14 +1,74 @@
 [
-  { "number": 1,  "title": "Введение в тестирование и основные понятия",       "passPercent": 80, "questionsCount": 15, "pageKey": "mysql-generator" },
-  { "number": 2,  "title": "Жизненный цикл проекта. Методологии разработки ПО", "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 3,  "title": "Виды, уровни и методы тестирования",               "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 4,  "title": "Техники тест-дизайна",                             "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 5,  "title": "Тестирование документации и требований",           "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 6,  "title": "Документация. Тест-план",                          "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 7,  "title": "Документация. Тест-кейсы",                         "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 8,  "title": "Документация. Баг-репорты",                        "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 9,  "title": "Exploratory & Ad-hoc testing",                     "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 10, "title": "Автоматизация тестирования",                       "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 11, "title": "Тестирование юзабилити",                           "passPercent": 80, "questionsCount": 15, "pageKey": "" },
-  { "number": 12, "title": "Отчётность о результатах тестирования",            "passPercent": 80, "questionsCount": 15, "pageKey": "" }
+  {
+    "number": 1,
+    "title": "Введение в тестирование и основные понятия",
+    "pageKey": "mysql-generator",
+    "unlockKeyHash": ""
+  },
+  {
+    "number": 2,
+    "title": "Жизненный цикл проекта. Методологии разработки ПО",
+    "pageKey": "",
+    "unlockKeyHash": "ade3e003405bd9454637eeb73711fc78a0461f339148107c3bc485e816ba3590"
+  },
+  {
+    "number": 3,
+    "title": "Виды, уровни и методы тестирования",
+    "pageKey": "",
+    "unlockKeyHash": "1e8be0615c65f8bb417e6a30b6bc30d00a7e62728cefa6667af3a0df6deeff57"
+  },
+  {
+    "number": 4,
+    "title": "Техники тест-дизайна",
+    "pageKey": "buggy-registration",
+    "unlockKeyHash": "abbe86d29e62109bd069cc98d7e37983b9cfaee645068d51fa577c768493aea8"
+  },
+  {
+    "number": 5,
+    "title": "Тестирование документации и требований",
+    "pageKey": "",
+    "unlockKeyHash": "5008b3ff3bd56efad8bb9c21c7173f4049d744e34ec465e53a2aac330f873d84"
+  },
+  {
+    "number": 6,
+    "title": "Документация. Тест-план",
+    "pageKey": "",
+    "unlockKeyHash": "d4bc2906a77c53feb8825710fee0d167da69b68770fe4ec2032d5c7e1dc49aae"
+  },
+  {
+    "number": 7,
+    "title": "Документация. Тест-кейсы",
+    "pageKey": "",
+    "unlockKeyHash": "e98c7e17f897cc3a0cd6a8064a9ff9dfe5d68aa3ba939cadff46ef72775a954e"
+  },
+  {
+    "number": 8,
+    "title": "Документация. Баг-репорты",
+    "pageKey": "",
+    "unlockKeyHash": "d3fb9e0a0c7c2e64241ddf49957844e36414a330d7b7ab6dd983fffca5aeb4fb"
+  },
+  {
+    "number": 9,
+    "title": "Exploratory & Ad-hoc testing",
+    "pageKey": "",
+    "unlockKeyHash": "3fe65953ade6e116c09f2de6cbf7412f56f0818f0d5ea7fb2e85a384819d4005"
+  },
+  {
+    "number": 10,
+    "title": "Автоматизация тестирования",
+    "pageKey": "",
+    "unlockKeyHash": "1bcd0187013fce85ffa151e2a4333ffa17d86bd359912f9e4e5355da6fdd57ca"
+  },
+  {
+    "number": 11,
+    "title": "Тестирование юзабилити",
+    "pageKey": "",
+    "unlockKeyHash": "6ed6f11af9e1922118d6bee4767a29a3091bc9ecba32612342ca6264a55cf538"
+  },
+  {
+    "number": 12,
+    "title": "Отчётность о результатах тестирования",
+    "pageKey": "",
+    "unlockKeyHash": "7c72a166aa6075e8f11c069e1de1f9ca8735d23acf5ae6f94bb048f78c46fe87"
+  }
 ]
