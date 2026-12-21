@@ -36,8 +36,16 @@ namespace DataBaseGenerator.Core.Course
                 score INT NOT NULL,
                 total INT NOT NULL,
                 passed TINYINT NOT NULL,
+                difficulty VARCHAR(16) NOT NULL DEFAULT 'junior',
                 finished_at DATETIME NOT NULL,
                 INDEX idx_student_topic (student_id, topic_number)
+            ) DEFAULT CHARSET = utf8mb4",
+
+            @"CREATE TABLE IF NOT EXISTS course_unlock (
+                student_id INT NOT NULL,
+                topic_number INT NOT NULL,
+                unlocked_at DATETIME NOT NULL,
+                PRIMARY KEY (student_id, topic_number)
             ) DEFAULT CHARSET = utf8mb4"
         };
 
@@ -61,6 +69,30 @@ namespace DataBaseGenerator.Core.Course
                 await using var command = new MySqlCommand(script, connection);
                 await command.ExecuteNonQueryAsync(cancellationToken);
             }
+
+            await EnsureAttemptDifficultyColumnAsync(connection, cancellationToken);
+        }
+
+        /// <summary>
+        /// Миграция для баз, где course_attempt создана до появления режимов: добавляет колонку difficulty.
+        /// </summary>
+        private static async Task EnsureAttemptDifficultyColumnAsync(MySqlConnection connection, CancellationToken cancellationToken)
+        {
+            await using var check = new MySqlCommand(@"
+                SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'course_attempt' AND COLUMN_NAME = 'difficulty'",
+                connection);
+
+            var exists = Convert.ToInt64(await check.ExecuteScalarAsync(cancellationToken)) > 0;
+            if (exists)
+            {
+                return;
+            }
+
+            await using var alter = new MySqlCommand(
+                "ALTER TABLE course_attempt ADD COLUMN difficulty VARCHAR(16) NOT NULL DEFAULT 'junior' AFTER passed",
+                connection);
+            await alter.ExecuteNonQueryAsync(cancellationToken);
         }
 
         public async Task<bool> HasAnyStudentAsync(CancellationToken cancellationToken = default)
@@ -137,6 +169,39 @@ namespace DataBaseGenerator.Core.Course
                 return null;
             }
 
+            return ReadStudent(reader);
+        }
+
+        /// <summary>
+        /// Поиск студента по логину (используется для автовхода при «Запомнить меня»).
+        /// </summary>
+        public async Task<CourseStudent> FindByLoginAsync(string login, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(login))
+            {
+                return null;
+            }
+
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                SELECT id, login, last_name, first_name, middle_name, phone, group_number, created_at
+                FROM course_student
+                WHERE login = @login",
+                connection);
+
+            command.Parameters.AddWithValue("@login", login.Trim());
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                return null;
+            }
+
+            return ReadStudent(reader);
+        }
+
+        private static CourseStudent ReadStudent(MySqlDataReader reader)
+        {
             return new CourseStudent
             {
                 Id = Convert.ToInt32(reader["id"]),
@@ -156,8 +221,8 @@ namespace DataBaseGenerator.Core.Course
 
             await using var connection = await OpenAsync(cancellationToken);
             await using var command = new MySqlCommand(@"
-                INSERT INTO course_attempt (student_id, topic_number, score, total, passed, finished_at)
-                VALUES (@studentId, @topicNumber, @score, @total, @passed, @finishedAt)",
+                INSERT INTO course_attempt (student_id, topic_number, score, total, passed, difficulty, finished_at)
+                VALUES (@studentId, @topicNumber, @score, @total, @passed, @difficulty, @finishedAt)",
                 connection);
 
             command.Parameters.AddWithValue("@studentId", studentId);
@@ -165,24 +230,53 @@ namespace DataBaseGenerator.Core.Course
             command.Parameters.AddWithValue("@score", result.Score);
             command.Parameters.AddWithValue("@total", result.Total);
             command.Parameters.AddWithValue("@passed", result.Passed ? 1 : 0);
+            command.Parameters.AddWithValue("@difficulty", QuizDifficultyRules.ToCode(result.Difficulty));
             command.Parameters.AddWithValue("@finishedAt", result.FinishedAt);
 
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
 
         /// <summary>
-        /// Номера лекций, по которым студент хотя бы раз сдал опрос.
-        /// Уровень N открыт, если N = 1 или лекция N-1 есть в этом наборе.
+        /// По каждой лекции, которую студент сдал, возвращает лучший сданный режим.
+        /// Уровень N открыт, если N = 1 или лекция N-1 есть в этом словаре.
         /// </summary>
-        public async Task<HashSet<int>> GetPassedTopicNumbersAsync(int studentId, CancellationToken cancellationToken = default)
+        public async Task<Dictionary<int, QuizDifficulty>> GetBestPassedLevelsAsync(int studentId, CancellationToken cancellationToken = default)
+        {
+            var result = new Dictionary<int, QuizDifficulty>();
+
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                SELECT topic_number, difficulty
+                FROM course_attempt
+                WHERE student_id = @studentId AND passed = 1",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var topicNumber = Convert.ToInt32(reader["topic_number"]);
+                var difficulty = QuizDifficultyRules.FromCode(Convert.ToString(reader["difficulty"]));
+
+                if (!result.TryGetValue(topicNumber, out var best) || difficulty > best)
+                {
+                    result[topicNumber] = difficulty;
+                }
+            }
+
+            return result;
+        }
+
+        public async Task<HashSet<int>> GetUnlockedTopicNumbersAsync(int studentId, CancellationToken cancellationToken = default)
         {
             var result = new HashSet<int>();
 
             await using var connection = await OpenAsync(cancellationToken);
             await using var command = new MySqlCommand(@"
-                SELECT DISTINCT topic_number
-                FROM course_attempt
-                WHERE student_id = @studentId AND passed = 1",
+                SELECT topic_number
+                FROM course_unlock
+                WHERE student_id = @studentId",
                 connection);
 
             command.Parameters.AddWithValue("@studentId", studentId);
@@ -194,6 +288,21 @@ namespace DataBaseGenerator.Core.Course
             }
 
             return result;
+        }
+
+        public async Task SaveUnlockedTopicAsync(int studentId, int topicNumber, CancellationToken cancellationToken = default)
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                INSERT IGNORE INTO course_unlock (student_id, topic_number, unlocked_at)
+                VALUES (@studentId, @topicNumber, @unlockedAt)",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+            command.Parameters.AddWithValue("@topicNumber", topicNumber);
+            command.Parameters.AddWithValue("@unlockedAt", DateTime.Now);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
         }
 
         private async Task<MySqlConnection> OpenAsync(CancellationToken cancellationToken)
