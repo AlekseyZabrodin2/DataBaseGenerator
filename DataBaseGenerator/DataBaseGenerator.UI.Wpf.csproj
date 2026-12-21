@@ -51,6 +51,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Course\Content\**\*.json" />
+    <EmbeddedResource Include="Course\Content\**\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
 	  <None Update="License\**\*">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>

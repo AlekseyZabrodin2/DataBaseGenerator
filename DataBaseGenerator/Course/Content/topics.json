@@ -1,0 +1,14 @@
+[
+  { "number": 1,  "title": "Введение в тестирование и основные понятия",       "passPercent": 80, "questionsCount": 15, "pageKey": "mysql-generator" },
+  { "number": 2,  "title": "Жизненный цикл проекта. Методологии разработки ПО", "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 3,  "title": "Виды, уровни и методы тестирования",               "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 4,  "title": "Техники тест-дизайна",                             "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 5,  "title": "Тестирование документации и требований",           "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 6,  "title": "Документация. Тест-план",                          "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 7,  "title": "Документация. Тест-кейсы",                         "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 8,  "title": "Документация. Баг-репорты",                        "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 9,  "title": "Exploratory & Ad-hoc testing",                     "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 10, "title": "Автоматизация тестирования",                       "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 11, "title": "Тестирование юзабилити",                           "passPercent": 80, "questionsCount": 15, "pageKey": "" },
+  { "number": 12, "title": "Отчётность о результатах тестирования",            "passPercent": 80, "questionsCount": 15, "pageKey": "" }
+]
