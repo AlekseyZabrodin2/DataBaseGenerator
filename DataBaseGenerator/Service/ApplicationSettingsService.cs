@@ -39,11 +39,16 @@ namespace DataBaseGenerator.UI.Wpf.Service
             await File.WriteAllTextAsync(_settingsPath, json);
         }
 
-        public BaseGenerateContext CreateContext()
+        public bool HasMySqlConnectionSettings()
         {
-            if (string.IsNullOrWhiteSpace(Settings.MySqlServer) ||
-                string.IsNullOrWhiteSpace(Settings.MySqlDatabase) ||
-                string.IsNullOrWhiteSpace(Settings.MySqlUser))
+            return !string.IsNullOrWhiteSpace(Settings.MySqlServer) &&
+                   !string.IsNullOrWhiteSpace(Settings.MySqlDatabase) &&
+                   !string.IsNullOrWhiteSpace(Settings.MySqlUser);
+        }
+
+        public string BuildMySqlConnectionString()
+        {
+            if (!HasMySqlConnectionSettings())
             {
                 throw new InvalidOperationException("Заполните подключение MySQL в настройках.");
             }
@@ -57,8 +62,15 @@ namespace DataBaseGenerator.UI.Wpf.Service
                 Password = Settings.MySqlPassword
             };
 
+            return builder.ConnectionString;
+        }
+
+        public BaseGenerateContext CreateContext()
+        {
+            var connectionString = BuildMySqlConnectionString();
+
             var options = new DbContextOptionsBuilder<BaseGenerateContext>()
-                .UseMySql(builder.ConnectionString, new MySqlServerVersion(new Version(8, 0, 28)))
+                .UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 28)))
                 .Options;
 
             return new BaseGenerateContext(options);

@@ -9,5 +9,8 @@ namespace DataBaseGenerator.UI.Wpf.Model
         public string MySqlUser { get; set; } = string.Empty;
         public string MySqlPassword { get; set; } = string.Empty;
         public uint MySqlPort { get; set; } = 3306;
+
+        public string StudentLogin { get; set; } = string.Empty;
+        public bool RememberMe { get; set; }
     }
 }
