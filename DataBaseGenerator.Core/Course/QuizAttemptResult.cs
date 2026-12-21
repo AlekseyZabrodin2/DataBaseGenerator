@@ -15,6 +15,9 @@ namespace DataBaseGenerator.Core.Course
 
         public bool Passed { get; set; }
 
+        /// <summary>Режим, в котором проходился опрос.</summary>
+        public QuizDifficulty Difficulty { get; set; } = QuizDifficulty.Junior;
+
         public DateTime FinishedAt { get; set; }
     }
 }
