@@ -1,5 +1,9 @@
 ﻿using System;
 using System.Windows;
+using DataBaseGenerator.UI.Wpf.Course.Accounts;
+using DataBaseGenerator.UI.Wpf.Course.Content;
+using DataBaseGenerator.UI.Wpf.Course.Pages;
+using DataBaseGenerator.UI.Wpf.Course.Quizzes;
 using DataBaseGenerator.UI.Wpf.Licensing;
 using DataBaseGenerator.UI.Wpf.Service;
 using DataBaseGenerator.UI.Wpf.UserControls;
@@ -51,6 +55,20 @@ namespace DataBaseGenerator.UI.Wpf
                     services.AddSingleton(_settingsService);
                     services.AddSingleton<SettingsViewModel>();
                     services.AddSingleton<SettingsUserControl>();
+
+                    // Курс: сервисы
+                    services.AddSingleton<StudentAccountService>();
+                    services.AddSingleton<CourseContentService>();
+                    services.AddSingleton<QuizService>();
+                    services.AddSingleton<IRegistrationValidator, RegistrationValidator>();
+
+                    // Курс: страницы входа и регистрации (новый экземпляр на каждый показ)
+                    services.AddTransient<WelcomeViewModel>();
+                    services.AddTransient<MySqlSetupViewModel>();
+                    services.AddTransient<RegistrationViewModel>();
+                    services.AddTransient<LoginViewModel>();
+                    services.AddTransient<CourseMapViewModel>();
+                    services.AddTransient<QuizViewModel>();
                 });
 
             _host = hostBuilder.Build();
