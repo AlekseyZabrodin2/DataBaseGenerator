@@ -53,6 +53,10 @@
                     <Menu x:Name="ContextMenu">
                         <MenuItem
                             BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                            Command="{Binding ShowCourseCommand}"
+                            Header="Курс" />
+                        <MenuItem
+                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
                             Command="{Binding SwitchToMySqlCommand}"
                             Header="Главная" />
                         <MenuItem BorderBrush="{DynamicResource MahApps.Brushes.Accent}" Header="Файл">
@@ -114,6 +118,11 @@
                             BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
                             Command="{Binding ShowSettingsCommand}"
                             Header="Settings" />
+                        <MenuItem
+                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                            Command="{Binding LogoutCommand}"
+                            Header="Выйти"
+                            Visibility="{Binding IsStudentLoggedIn, Converter={StaticResource BoolToVisibilityConverter}}" />
                     </Menu>
                 </StackPanel>
             </Border>

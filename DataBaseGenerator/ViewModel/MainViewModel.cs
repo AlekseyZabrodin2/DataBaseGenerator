@@ -9,6 +9,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DataBaseGenerator.Core.Course;
+using DataBaseGenerator.UI.Wpf.Course.Accounts;
+using DataBaseGenerator.UI.Wpf.Course.Pages;
+using DataBaseGenerator.UI.Wpf.Course.Training.Exercises;
 using DataBaseGenerator.UI.Wpf.Licensing;
 using DataBaseGenerator.UI.Wpf.Service;
 using DataBaseGenerator.UI.Wpf.UserControls;
@@ -26,6 +30,8 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         private SpecificationWindow _specificationWindow;
         private readonly IServiceProvider _serviceProvider;
         private readonly ApplicationSettingsService _settingsService;
+        private readonly StudentAccountService _accountService;
+        private QuizDifficulty _courseDifficulty = QuizDifficulty.Junior;
         private MySqlGeneratorUserControl _mySqlPage;
         private SettingsUserControl _settingsPage;
         private int _statusCheckRunning;
@@ -78,10 +84,18 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         [ObservableProperty]
         public partial LicenseCheckResult LicenseResult { get; set; }
 
-        public MainViewModel(IServiceProvider serviceProvider, ApplicationSettingsService settingsService)
+        [ObservableProperty]
+        public partial bool IsStudentLoggedIn { get; set; }
+
+        public MainViewModel(
+            IServiceProvider serviceProvider,
+            ApplicationSettingsService settingsService,
+            StudentAccountService accountService)
         {
             _serviceProvider = serviceProvider;
             _settingsService = settingsService;
+            _accountService = accountService;
+            _accountService.CurrentStudentChanged += () => IsStudentLoggedIn = _accountService.IsLoggedIn;
 
             InitializeDirectories();
         }
@@ -105,7 +119,199 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                 return;
             }
 
-            _ = SwitchToMySql();
+            _ = StartCourseEntryAsync();
+        }
+
+        /// <summary>
+        /// Стартовый маршрут курса: автовход → вход (если студенты уже есть) → приветствие.
+        /// </summary>
+        public async Task StartCourseEntryAsync()
+        {
+            if (await TryAutoLoginSafeAsync())
+            {
+                ShowCourseStart();
+                return;
+            }
+
+            if (await HasStudentsSafeAsync())
+            {
+                ShowLogin();
+                return;
+            }
+
+            ShowWelcome();
+        }
+
+        private async Task<bool> TryAutoLoginSafeAsync()
+        {
+            try
+            {
+                return await _accountService.TryAutoLoginAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Автовход не выполнен");
+                return false;
+            }
+        }
+
+        private async Task<bool> HasStudentsSafeAsync()
+        {
+            try
+            {
+                return await _accountService.HasAnyStudentAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.Debug(ex, "Не удалось проверить наличие студентов");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Переход после приветствия или настройки MySQL: таблицы создаются, дальше регистрация или вход.
+        /// </summary>
+        private async Task OpenAccountStepAsync()
+        {
+            if (await HasStudentsSafeAsync())
+            {
+                ShowLogin();
+            }
+            else
+            {
+                ShowRegistration();
+            }
+        }
+
+        private async Task ProceedFromWelcomeAsync()
+        {
+            try
+            {
+                await _accountService.EnsureSchemaAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "MySQL для курса недоступен, открываем настройку подключения");
+                ShowMySqlSetup();
+                return;
+            }
+
+            await OpenAccountStepAsync();
+        }
+
+        private void ShowWelcome()
+        {
+            var viewModel = App.GetService<WelcomeViewModel>();
+            viewModel.StartRequested += () => _ = ProceedFromWelcomeAsync();
+
+            SetPage(new WelcomeUserControl { DataContext = viewModel }, "Добро пожаловать");
+        }
+
+        private void ShowMySqlSetup()
+        {
+            var viewModel = App.GetService<MySqlSetupViewModel>();
+            viewModel.Connected += () => _ = OpenAccountStepAsync();
+
+            SetPage(new MySqlSetupUserControl { DataContext = viewModel }, "Подключение к MySQL");
+        }
+
+        private void ShowRegistration()
+        {
+            var viewModel = App.GetService<RegistrationViewModel>();
+            viewModel.Registered += ShowCourseStart;
+            viewModel.LoginRequested += ShowLogin;
+
+            SetPage(new RegistrationUserControl { DataContext = viewModel }, "Регистрация");
+        }
+
+        private void ShowLogin()
+        {
+            var viewModel = App.GetService<LoginViewModel>();
+            viewModel.LoggedIn += ShowCourseStart;
+            viewModel.RegistrationRequested += ShowRegistration;
+
+            SetPage(new LoginUserControl { DataContext = viewModel }, "Вход");
+        }
+
+        private void ShowCourseStart()
+        {
+            ShowCourseMap();
+        }
+
+        [RelayCommand]
+        private void ShowCourse()
+        {
+            if (_accountService.IsLoggedIn)
+            {
+                ShowCourseMap();
+            }
+            else
+            {
+                _ = StartCourseEntryAsync();
+            }
+        }
+
+        [RelayCommand]
+        private async Task LogoutAsync()
+        {
+            await _accountService.LogoutAsync();
+            ShowLogin();
+        }
+
+        private void ShowCourseMap()
+        {
+            var viewModel = App.GetService<CourseMapViewModel>();
+            // Режим запоминается между переходами на карту и обратно.
+            viewModel.SelectedDifficulty = _courseDifficulty;
+            viewModel.DifficultyChanged += difficulty => _courseDifficulty = difficulty;
+            viewModel.OpenTopicRequested += OpenTopic;
+            viewModel.StartQuizRequested += StartQuiz;
+            viewModel.LogoutRequested += () => _ = LogoutAsync();
+
+            SetPage(new CourseMapUserControl { DataContext = viewModel }, "Карта курса");
+            _ = viewModel.LoadAsync();
+        }
+
+        private void StartQuiz(CourseTopic topic, QuizDifficulty difficulty)
+        {
+            var viewModel = App.GetService<QuizViewModel>();
+            viewModel.BackToMapRequested += ShowCourseMap;
+            viewModel.Start(topic, difficulty);
+
+            SetPage(new QuizUserControl { DataContext = viewModel }, $"Опрос · Лекция {topic.Number}");
+        }
+
+        private void OpenTopic(CourseTopic topic, QuizDifficulty difficulty)
+        {
+            if (topic == null)
+            {
+                return;
+            }
+
+            switch (topic.PageKey)
+            {
+                case "mysql-generator":
+                    _ = SwitchToMySql();
+                    break;
+                case "buggy-registration":
+                    var exerciseVm = new BuggyRegistrationExerciseViewModel(topic, difficulty);
+                    exerciseVm.StartQuizRequested += StartQuiz;
+                    exerciseVm.BackToMapRequested += ShowCourseMap;
+                    SetPage(new BuggyRegistrationExerciseUserControl { DataContext = exerciseVm }, $"Тренажёр · Лекция {topic.Number}");
+                    break;
+                default:
+                    var placeholderVm = new TopicPlaceholderViewModel(topic, difficulty);
+                    placeholderVm.StartQuizRequested += StartQuiz;
+                    placeholderVm.BackToMapRequested += ShowCourseMap;
+                    SetPage(new TopicPlaceholderUserControl { DataContext = placeholderVm }, $"Лекция {topic.Number}");
+                    break;
+            }
+        }
+
+        private void SetPage(UserControl page, string pageName)
+        {
+            CurrentPage = page;
+            CurrentPageName = pageName;
         }
 
         private async Task RequestServiceStatus()
