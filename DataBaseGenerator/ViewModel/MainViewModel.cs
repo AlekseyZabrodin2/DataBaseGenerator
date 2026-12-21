@@ -293,6 +293,12 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                 case "mysql-generator":
                     _ = SwitchToMySql();
                     break;
+                case "sdlc-methodology":
+                    var sdlcVm = new SdlcMethodologyExerciseViewModel(topic, difficulty, _accountService);
+                    sdlcVm.StartQuizRequested += StartQuiz;
+                    sdlcVm.BackToMapRequested += ShowCourseMap;
+                    SetPage(new SdlcMethodologyExerciseUserControl { DataContext = sdlcVm }, $"Тренажёр · Лекция {topic.Number}");
+                    break;
                 case "buggy-registration":
                     var exerciseVm = new BuggyRegistrationExerciseViewModel(topic, difficulty);
                     exerciseVm.StartQuizRequested += StartQuiz;

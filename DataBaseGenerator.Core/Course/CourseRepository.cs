@@ -46,6 +46,13 @@ namespace DataBaseGenerator.Core.Course
                 topic_number INT NOT NULL,
                 unlocked_at DATETIME NOT NULL,
                 PRIMARY KEY (student_id, topic_number)
+            ) DEFAULT CHARSET = utf8mb4",
+
+            @"CREATE TABLE IF NOT EXISTS course_exercise (
+                student_id INT NOT NULL,
+                exercise_key VARCHAR(64) NOT NULL,
+                completed_at DATETIME NOT NULL,
+                PRIMARY KEY (student_id, exercise_key)
             ) DEFAULT CHARSET = utf8mb4"
         };
 
@@ -301,6 +308,47 @@ namespace DataBaseGenerator.Core.Course
             command.Parameters.AddWithValue("@studentId", studentId);
             command.Parameters.AddWithValue("@topicNumber", topicNumber);
             command.Parameters.AddWithValue("@unlockedAt", DateTime.Now);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        public async Task<HashSet<string>> GetCompletedExerciseKeysAsync(int studentId, CancellationToken cancellationToken = default)
+        {
+            var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                SELECT exercise_key
+                FROM course_exercise
+                WHERE student_id = @studentId",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var key = Convert.ToString(reader["exercise_key"]);
+                if (!string.IsNullOrEmpty(key))
+                {
+                    result.Add(key);
+                }
+            }
+
+            return result;
+        }
+
+        public async Task SaveCompletedExerciseAsync(int studentId, string exerciseKey, CancellationToken cancellationToken = default)
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                INSERT IGNORE INTO course_exercise (student_id, exercise_key, completed_at)
+                VALUES (@studentId, @exerciseKey, @completedAt)",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+            command.Parameters.AddWithValue("@exerciseKey", exerciseKey);
+            command.Parameters.AddWithValue("@completedAt", DateTime.Now);
 
             await command.ExecuteNonQueryAsync(cancellationToken);
         }

@@ -170,6 +170,30 @@ namespace DataBaseGenerator.UI.Wpf.Course.Accounts
             await repo.SaveUnlockedTopicAsync(CurrentStudent.Id, topicNumber, cancellationToken);
         }
 
+        public async Task<HashSet<string>> GetCompletedExerciseKeysAsync(CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null)
+            {
+                return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            }
+
+            var repo = CreateRepository();
+            await repo.EnsureSchemaAsync(cancellationToken);
+            return await repo.GetCompletedExerciseKeysAsync(CurrentStudent.Id, cancellationToken);
+        }
+
+        public async Task SaveCompletedExerciseAsync(string exerciseKey, CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null || string.IsNullOrWhiteSpace(exerciseKey))
+            {
+                return;
+            }
+
+            var repo = CreateRepository();
+            await repo.EnsureSchemaAsync(cancellationToken);
+            await repo.SaveCompletedExerciseAsync(CurrentStudent.Id, exerciseKey, cancellationToken);
+        }
+
         private async Task SetLoggedInAsync(CourseStudent student, bool rememberMe)
         {
             CurrentStudent = student;
