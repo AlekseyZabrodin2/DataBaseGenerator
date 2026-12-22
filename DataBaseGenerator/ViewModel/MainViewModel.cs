@@ -11,7 +11,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataBaseGenerator.Core.Course;
 using DataBaseGenerator.UI.Wpf.Course.Accounts;
+using DataBaseGenerator.UI.Wpf.Course.Achievements;
 using DataBaseGenerator.UI.Wpf.Course.Pages;
+using DataBaseGenerator.UI.Wpf.Course.Progress;
 using DataBaseGenerator.UI.Wpf.Course.Training.Exercises;
 using DataBaseGenerator.UI.Wpf.Licensing;
 using DataBaseGenerator.UI.Wpf.Service;
@@ -267,8 +269,28 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             viewModel.OpenTopicRequested += OpenTopic;
             viewModel.StartQuizRequested += StartQuiz;
             viewModel.LogoutRequested += () => _ = LogoutAsync();
+            viewModel.AchievementsRequested += ShowAchievements;
+            viewModel.ProgressRequested += ShowProgress;
 
             SetPage(new CourseMapUserControl { DataContext = viewModel }, "Карта курса");
+            _ = viewModel.LoadAsync();
+        }
+
+        private void ShowAchievements()
+        {
+            var viewModel = App.GetService<AchievementsViewModel>();
+            viewModel.BackToMapRequested += ShowCourseMap;
+
+            SetPage(new AchievementsUserControl { DataContext = viewModel }, "Достижения");
+            _ = viewModel.LoadAsync();
+        }
+
+        private void ShowProgress()
+        {
+            var viewModel = App.GetService<ProgressViewModel>();
+            viewModel.BackToMapRequested += ShowCourseMap;
+
+            SetPage(new ProgressUserControl { DataContext = viewModel }, "Мой прогресс");
             _ = viewModel.LoadAsync();
         }
 
@@ -300,7 +322,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
                     SetPage(new SdlcMethodologyExerciseUserControl { DataContext = sdlcVm }, $"Тренажёр · Лекция {topic.Number}");
                     break;
                 case "buggy-registration":
-                    var exerciseVm = new BuggyRegistrationExerciseViewModel(topic, difficulty);
+                    var exerciseVm = new BuggyRegistrationExerciseViewModel(topic, difficulty, _accountService);
                     exerciseVm.StartQuizRequested += StartQuiz;
                     exerciseVm.BackToMapRequested += ShowCourseMap;
                     SetPage(new BuggyRegistrationExerciseUserControl { DataContext = exerciseVm }, $"Тренажёр · Лекция {topic.Number}");

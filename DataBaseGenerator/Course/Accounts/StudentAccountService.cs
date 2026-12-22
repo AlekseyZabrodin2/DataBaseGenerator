@@ -170,6 +170,65 @@ namespace DataBaseGenerator.UI.Wpf.Course.Accounts
             await repo.SaveUnlockedTopicAsync(CurrentStudent.Id, topicNumber, cancellationToken);
         }
 
+        public async Task<List<QuizAttemptResult>> GetAttemptsAsync(CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null)
+            {
+                return new List<QuizAttemptResult>();
+            }
+
+            var repo = CreateRepository();
+            await repo.EnsureSchemaAsync(cancellationToken);
+            return await repo.GetAttemptsAsync(CurrentStudent.Id, cancellationToken);
+        }
+
+        public async Task<Dictionary<string, DateTime>> GetUnlockedAchievementsAsync(CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null)
+            {
+                return new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+            }
+
+            var repo = CreateRepository();
+            await repo.EnsureSchemaAsync(cancellationToken);
+            return await repo.GetUnlockedAchievementsAsync(CurrentStudent.Id, cancellationToken);
+        }
+
+        public async Task SaveUnlockedAchievementAsync(string achievementKey, DateTime unlockedAt, CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null || string.IsNullOrWhiteSpace(achievementKey))
+            {
+                return;
+            }
+
+            var repo = CreateRepository();
+            await repo.SaveUnlockedAchievementAsync(CurrentStudent.Id, achievementKey, unlockedAt, cancellationToken);
+        }
+
+        public async Task<string> GetSelectedTitleAsync(CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null)
+            {
+                return string.Empty;
+            }
+
+            var repo = CreateRepository();
+            await repo.EnsureSchemaAsync(cancellationToken);
+            return await repo.GetSelectedTitleAsync(CurrentStudent.Id, cancellationToken);
+        }
+
+        public async Task SetSelectedTitleAsync(string titleKey, CancellationToken cancellationToken = default)
+        {
+            if (CurrentStudent == null)
+            {
+                throw new InvalidOperationException("Студент не вошёл в систему.");
+            }
+
+            var repo = CreateRepository();
+            await repo.EnsureSchemaAsync(cancellationToken);
+            await repo.SetSelectedTitleAsync(CurrentStudent.Id, titleKey ?? string.Empty, cancellationToken);
+        }
+
         public async Task<HashSet<string>> GetCompletedExerciseKeysAsync(CancellationToken cancellationToken = default)
         {
             if (CurrentStudent == null)
