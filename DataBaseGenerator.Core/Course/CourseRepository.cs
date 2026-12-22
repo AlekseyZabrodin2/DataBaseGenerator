@@ -53,6 +53,18 @@ namespace DataBaseGenerator.Core.Course
                 exercise_key VARCHAR(64) NOT NULL,
                 completed_at DATETIME NOT NULL,
                 PRIMARY KEY (student_id, exercise_key)
+            ) DEFAULT CHARSET = utf8mb4",
+
+            @"CREATE TABLE IF NOT EXISTS course_achievement (
+                student_id INT NOT NULL,
+                achievement_key VARCHAR(64) NOT NULL,
+                unlocked_at DATETIME NOT NULL,
+                PRIMARY KEY (student_id, achievement_key)
+            ) DEFAULT CHARSET = utf8mb4",
+
+            @"CREATE TABLE IF NOT EXISTS course_profile (
+                student_id INT NOT NULL PRIMARY KEY,
+                selected_title VARCHAR(64) NOT NULL DEFAULT ''
             ) DEFAULT CHARSET = utf8mb4"
         };
 
@@ -308,6 +320,106 @@ namespace DataBaseGenerator.Core.Course
             command.Parameters.AddWithValue("@studentId", studentId);
             command.Parameters.AddWithValue("@topicNumber", topicNumber);
             command.Parameters.AddWithValue("@unlockedAt", DateTime.Now);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        public async Task<List<QuizAttemptResult>> GetAttemptsAsync(int studentId, CancellationToken cancellationToken = default)
+        {
+            var result = new List<QuizAttemptResult>();
+
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                SELECT topic_number, score, total, passed, difficulty, finished_at
+                FROM course_attempt
+                WHERE student_id = @studentId
+                ORDER BY finished_at, id",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                result.Add(new QuizAttemptResult
+                {
+                    TopicNumber = Convert.ToInt32(reader["topic_number"]),
+                    Score = Convert.ToInt32(reader["score"]),
+                    Total = Convert.ToInt32(reader["total"]),
+                    Passed = Convert.ToInt32(reader["passed"]) == 1,
+                    Difficulty = QuizDifficultyRules.FromCode(Convert.ToString(reader["difficulty"])),
+                    FinishedAt = Convert.ToDateTime(reader["finished_at"])
+                });
+            }
+
+            return result;
+        }
+
+        public async Task<Dictionary<string, DateTime>> GetUnlockedAchievementsAsync(int studentId, CancellationToken cancellationToken = default)
+        {
+            var result = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                SELECT achievement_key, unlocked_at
+                FROM course_achievement
+                WHERE student_id = @studentId",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var key = Convert.ToString(reader["achievement_key"]);
+                if (!string.IsNullOrEmpty(key))
+                {
+                    result[key] = Convert.ToDateTime(reader["unlocked_at"]);
+                }
+            }
+
+            return result;
+        }
+
+        public async Task SaveUnlockedAchievementAsync(int studentId, string achievementKey, DateTime unlockedAt, CancellationToken cancellationToken = default)
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                INSERT IGNORE INTO course_achievement (student_id, achievement_key, unlocked_at)
+                VALUES (@studentId, @achievementKey, @unlockedAt)",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+            command.Parameters.AddWithValue("@achievementKey", achievementKey);
+            command.Parameters.AddWithValue("@unlockedAt", unlockedAt);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        public async Task<string> GetSelectedTitleAsync(int studentId, CancellationToken cancellationToken = default)
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(
+                "SELECT selected_title FROM course_profile WHERE student_id = @studentId",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+
+            var value = await command.ExecuteScalarAsync(cancellationToken);
+            return value == null || value == DBNull.Value ? string.Empty : Convert.ToString(value);
+        }
+
+        public async Task SetSelectedTitleAsync(int studentId, string titleKey, CancellationToken cancellationToken = default)
+        {
+            await using var connection = await OpenAsync(cancellationToken);
+            await using var command = new MySqlCommand(@"
+                INSERT INTO course_profile (student_id, selected_title)
+                VALUES (@studentId, @titleKey)
+                ON DUPLICATE KEY UPDATE selected_title = VALUES(selected_title)",
+                connection);
+
+            command.Parameters.AddWithValue("@studentId", studentId);
+            command.Parameters.AddWithValue("@titleKey", titleKey ?? string.Empty);
 
             await command.ExecuteNonQueryAsync(cancellationToken);
         }

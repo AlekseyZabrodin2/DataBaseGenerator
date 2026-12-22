@@ -10,271 +10,618 @@
     d:DesignWidth="950"
     mc:Ignorable="d">
 
-    <Border
-        Margin="5"
-        Padding="5"
-        BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-        BorderThickness="4">
-        <Grid Margin="15">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+    <Grid>
+        <Border
+            Margin="5"
+            Padding="5"
+            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+            BorderThickness="4">
+            <Grid Margin="15">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <!-- Шапка профиля и прогресса -->
-            <DockPanel Grid.Row="0" Margin="0,0,0,15" LastChildFill="True">
-                <Button
-                    Width="100"
-                    Height="32"
-                    VerticalAlignment="Center"
-                    Command="{Binding LogoutCommand}"
-                    Content="Выйти"
-                    DockPanel.Dock="Right" />
-
-                <StackPanel
-                    Margin="0,0,12,0"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Orientation="Horizontal">
-                    <TextBlock
-                        Margin="0,0,8,0"
+                <!--  Шапка профиля и прогресса  -->
+                <DockPanel
+                    Grid.Row="0"
+                    Margin="0,0,0,15"
+                    LastChildFill="True">
+                    <Button
+                        Width="100"
+                        Height="32"
                         VerticalAlignment="Center"
-                        FontWeight="DemiBold"
-                        Text="Режим:" />
-                    <ComboBox
-                        Width="150"
-                        DisplayMemberPath="Title"
-                        ItemsSource="{Binding Difficulties}"
-                        SelectedValue="{Binding SelectedDifficulty}"
-                        SelectedValuePath="Value" />
-                </StackPanel>
+                        Command="{Binding LogoutCommand}"
+                        Content="Выйти"
+                        DockPanel.Dock="Right" />
 
-                <StackPanel>
-                    <TextBlock
-                        FontSize="22"
-                        FontWeight="SemiBold"
-                        Text="Карта курса" />
-                    <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                    <StackPanel
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal">
                         <TextBlock
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
                             FontSize="14"
                             FontWeight="DemiBold"
-                            Text="{Binding StudentName}" />
-                        <TextBlock
-                            Margin="12,0,0,0"
-                            FontSize="14"
-                            Foreground="Gray"
-                            Text="{Binding StudentGroup}" />
-                        <TextBlock
-                            Margin="16,0,0,0"
-                            FontSize="14"
-                            Foreground="{DynamicResource MahApps.Brushes.Accent}"
-                            FontWeight="SemiBold"
-                            Text="{Binding ProgressText}" />
+                            Text="Режим:" />
+                        <ComboBox
+                            Width="100"
+                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                            BorderThickness="1"
+                            DisplayMemberPath="Title"
+                            Padding="10,0,0,0"
+                            FontWeight="DemiBold"
+                            ItemsSource="{Binding Difficulties}"
+                            SelectedValue="{Binding SelectedDifficulty}"
+                            SelectedValuePath="Value" />
                     </StackPanel>
-                </StackPanel>
-            </DockPanel>
 
-            <!-- Сообщение об ошибке -->
-            <TextBlock
-                Grid.Row="1"
-                Margin="0,0,0,10"
-                FontSize="14"
-                Foreground="#C62828"
-                Text="{Binding ErrorMessage}"
-                TextWrapping="Wrap">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Style.Triggers>
-                            <Trigger Property="Text" Value="">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+                    <StackPanel>
+                        <TextBlock
+                            FontSize="22"
+                            FontWeight="SemiBold"
+                            Text="Карта курса" />
+                        <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                            <TextBlock
+                                FontSize="14"
+                                FontWeight="DemiBold"
+                                Text="{Binding StudentName}" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                FontSize="14"
+                                Foreground="Gray"
+                                Text="{Binding StudentGroup}" />
+                            <TextBlock
+                                Margin="16,0,0,0"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource MahApps.Brushes.Accent}"
+                                Text="{Binding ProgressText}" />
+                        </StackPanel>
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="#6A1B9A"
+                            Text="{Binding StudentTitle, StringFormat='Титул: {0}'}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StudentTitle}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
 
-            <!-- Список 12 уровней -->
-            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Topics}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:CourseTopicItemViewModel}">
-                            <Border
-                                Margin="0,0,0,10"
-                                Padding="14,12"
-                                BorderThickness="1.5"
-                                CornerRadius="4">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="BorderBrush" Value="#BDBDBD" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Status}" Value="Open">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Accent}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Status}" Value="Passed">
-                                                <Setter Property="BorderBrush" Value="#2E7D32" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
+                <!--  Ранг и достижения  -->
+                <Border
+                    Grid.Row="1"
+                    Margin="0,0,0,10"
+                    Padding="10,6"
+                    Background="#F1F8E9"
+                    BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
+                    BorderThickness="1"
+                    CornerRadius="6">
+                    <DockPanel LastChildFill="True">
+                        <StackPanel
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right">
+                            <Button
+                                Width="130"
+                                Height="28"
+                                Margin="0,0,0,4"
+                                Command="{Binding ShowProgressCommand}"
+                                Content="Мой прогресс" />
+                            <Button
+                                Width="130"
+                                Height="28"
+                                Command="{Binding ShowAchievementsCommand}"
+                                Content="Все достижения" />
+                        </StackPanel>
 
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                        <StackPanel
+                            Width="230"
+                            Margin="0,0,14,0"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left">
+                            <TextBlock FontSize="14" FontWeight="Bold">
+                                <Run Foreground="Gray" Text="Ранг: " /><Run Foreground="Black" Text="{Binding RankTitle, Mode=OneWay}" />
+                            </TextBlock>
+                            <ProgressBar
+                                Height="6"
+                                Margin="0,4,0,2"
+                                Maximum="100"
+                                Minimum="0"
+                                Value="{Binding RankProgress, Mode=OneWay}" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="Gray"
+                                Text="{Binding RankNextText}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="#E65100"
+                                Text="{Binding StreakText}" />
+                        </StackPanel>
 
-                                    <!-- Номер уровня -->
-                                    <Border
-                                        Grid.Column="0"
-                                        Width="40"
-                                        Height="40"
-                                        Margin="0,0,14,0"
-                                        VerticalAlignment="Center"
-                                        CornerRadius="20">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#9E9E9E" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Open">
-                                                        <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Accent}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Passed">
-                                                        <Setter Property="Background" Value="#2E7D32" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock
+                                Margin="30,0,0,3"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="Gray"
+                                Text="{Binding AchievementsSummary}" />
+                            <ItemsControl Margin="30,0,0,0" ItemsSource="{Binding Achievements}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border
+                                            Width="30"
+                                            Height="30"
+                                            Margin="0,0,5,4"
+                                            BorderThickness="1"
+                                            CornerRadius="15"
+                                            ToolTip="{Binding ToolTipText}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#EEEEEE" />
+                                                    <Setter Property="BorderBrush" Value="#BDBDBD" />
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
+                                                            <Setter Property="Background" Value="#FFF8E1" />
+                                                            <Setter Property="BorderBrush" Value="#FFB300" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="16"
+                                                Text="{Binding Icon}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!--  Баннер нового достижения  -->
+                <Border
+                    Grid.Row="2"
+                    Margin="0,0,0,10"
+                    Padding="12,8"
+                    Background="#FFF8E1"
+                    BorderBrush="#FFB300"
+                    BorderThickness="1.5"
+                    CornerRadius="6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNewAchievements}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <DockPanel LastChildFill="True">
+                        <Button
+                            Width="28"
+                            Height="28"
+                            VerticalAlignment="Center"
+                            Command="{Binding DismissNewAchievementsCommand}"
+                            Content="✕"
+                            DockPanel.Dock="Right"
+                            ToolTip="Скрыть" />
+                        <TextBlock
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Text="{Binding NewAchievementsText}"
+                            TextWrapping="Wrap" />
+                    </DockPanel>
+                </Border>
+
+                <!--  Сообщение об ошибке  -->
+                <TextBlock
+                    Grid.Row="3"
+                    Margin="0,0,0,10"
+                    FontSize="14"
+                    Foreground="#C62828"
+                    Text="{Binding ErrorMessage}"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!--  Список 12 уровней  -->
+                <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Topics}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CourseTopicItemViewModel}">
+                                <Border
+                                    Margin="0,0,0,10"
+                                    Padding="14,12"
+                                    BorderThickness="1.5"
+                                    CornerRadius="4">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BorderBrush" Value="#BDBDBD" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Open">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                                    <Setter Property="BorderBrush" Value="#2E7D32" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!--  Номер уровня  -->
+                                        <Border
+                                            Grid.Column="0"
+                                            Width="40"
+                                            Height="40"
+                                            Margin="0,0,14,0"
                                             VerticalAlignment="Center"
-                                            FontSize="16"
-                                            FontWeight="Bold"
-                                            Foreground="White"
-                                            Text="{Binding BadgeText}" />
-                                    </Border>
+                                            CornerRadius="20">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#9E9E9E" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Open">
+                                                            <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                                            <Setter Property="Background" Value="#2E7D32" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="16"
+                                                FontWeight="Bold"
+                                                Foreground="White"
+                                                Text="{Binding BadgeText}" />
+                                        </Border>
 
-                                    <!-- Название и статус -->
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock
-                                            FontSize="15"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding Title}"
-                                            TextWrapping="Wrap" />
-                                        <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
-                                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding StatusText}">
+                                        <!--  Название и статус  -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontSize="15"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding Title}"
+                                                TextWrapping="Wrap" />
+                                            <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding StatusText}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#757575" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Open">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Passed">
+                                                                    <Setter Property="Foreground" Value="#2E7D32" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock
+                                                    Margin="14,0,0,0"
+                                                    FontSize="12"
+                                                    Foreground="Gray"
+                                                    Text="{Binding QuestionsCount, StringFormat='Вопросов: {0}'}" />
+                                                <TextBlock
+                                                    Margin="10,0,0,0"
+                                                    FontSize="12"
+                                                    Foreground="Gray"
+                                                    Text="{Binding PassPercent, StringFormat='Порог: {0}%'}" />
+                                                <!--  Медаль за лучший сданный режим  -->
+                                                <TextBlock
+                                                    Margin="20,-8,0,0"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="20"
+                                                    Text="{Binding MedalText}"
+                                                    ToolTip="{Binding MedalToolTip}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Medal}" Value="Bronze">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                    <Setter Property="Foreground" Value="#CD7F32" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Medal}" Value="Silver">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                    <Setter Property="Foreground" Value="#9E9E9E" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Medal}" Value="Gold">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                    <Setter Property="Foreground" Value="#FFB300" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <Border
+                                                    Margin="20,-4,0,0"
+                                                    Padding="6,1"
+                                                    VerticalAlignment="Center"
+                                                    Background="#DCEDC8"
+                                                    BorderBrush="#2E7D32"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    ToolTip="Практический тренажёр темы выполнен">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasPractice}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="#1B5E20"
+                                                        Text="✓ Практика" />
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!--  Кнопки действий (для открытых уровней)  -->
+                                        <StackPanel
+                                            Grid.Column="2"
+                                            Margin="12,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Button
+                                                Width="105"
+                                                Height="32"
+                                                Margin="0,0,8,0"
+                                                Command="{Binding DataContext.OpenTopicCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Content="Задания" />
+                                            <Button
+                                                Width="135"
+                                                Height="32"
+                                                Command="{Binding DataContext.StartQuizCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Content="{Binding QuizButtonText}" />
+                                        </StackPanel>
+
+                                        <!--  Ввод ключа (для закрытых уровней)  -->
+                                        <StackPanel
+                                            Grid.Column="2"
+                                            Margin="12,0,0,0"
+                                            VerticalAlignment="Center">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox
+                                                    Width="150"
+                                                    Height="32"
+                                                    Margin="0,0,8,0"
+                                                    VerticalContentAlignment="Center"
+                                                    Text="{Binding EnteredKey, UpdateSourceTrigger=PropertyChanged}"
+                                                    ToolTip="Введите ключ от преподавателя" />
+                                                <Button
+                                                    Width="90"
+                                                    Height="32"
+                                                    Command="{Binding DataContext.UnlockTopicCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="Открыть" />
+                                            </StackPanel>
+                                            <TextBlock
+                                                Margin="0,4,0,0"
+                                                FontSize="12"
+                                                Foreground="#C62828"
+                                                Text="{Binding KeyError}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#757575" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Status}" Value="Open">
-                                                                <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Accent}" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Status}" Value="Passed">
-                                                                <Setter Property="Foreground" Value="#2E7D32" />
-                                                            </DataTrigger>
+                                                            <Trigger Property="Text" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </Trigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock
-                                                Margin="14,0,0,0"
-                                                FontSize="12"
-                                                Foreground="Gray"
-                                                Text="{Binding QuestionsCount, StringFormat='Вопросов: {0}'}" />
-                                            <TextBlock
-                                                Margin="10,0,0,0"
-                                                FontSize="12"
-                                                Foreground="Gray"
-                                                Text="{Binding PassPercent, StringFormat='Порог: {0}%'}" />
                                         </StackPanel>
-                                    </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
 
-                                    <!-- Кнопки действий (для открытых уровней) -->
-                                    <StackPanel
-                                        Grid.Column="2"
-                                        Margin="12,0,0,0"
-                                        VerticalAlignment="Center"
-                                        Orientation="Horizontal">
-                                        <StackPanel.Style>
-                                            <Style TargetType="StackPanel">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsLocked}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </StackPanel.Style>
-                                        <Button
-                                            Width="105"
-                                            Height="32"
-                                            Margin="0,0,8,0"
-                                            Command="{Binding DataContext.OpenTopicCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}"
-                                            Content="Задания" />
-                                        <Button
-                                            Width="135"
-                                            Height="32"
-                                            Command="{Binding DataContext.StartQuizCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}"
-                                            Content="{Binding QuizButtonText}" />
-                                    </StackPanel>
+        <!--  Праздничная карточка: новое достижение или ранг  -->
+        <Grid
+            x:Name="CelebrationOverlay"
+            Background="#99000000"
+            Visibility="Collapsed">
+            <Canvas
+                x:Name="ConfettiCanvas"
+                ClipToBounds="True"
+                IsHitTestVisible="False" />
 
-                                    <!-- Ввод ключа (для закрытых уровней) -->
-                                    <StackPanel
-                                        Grid.Column="2"
-                                        Margin="12,0,0,0"
-                                        VerticalAlignment="Center">
-                                        <StackPanel.Style>
-                                            <Style TargetType="StackPanel">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsLocked}" Value="True">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </StackPanel.Style>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBox
-                                                Width="150"
-                                                Height="32"
-                                                Margin="0,0,8,0"
-                                                VerticalContentAlignment="Center"
-                                                Text="{Binding EnteredKey, UpdateSourceTrigger=PropertyChanged}"
-                                                ToolTip="Введите ключ от преподавателя" />
-                                            <Button
-                                                Width="90"
-                                                Height="32"
-                                                Command="{Binding DataContext.UnlockTopicCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"
-                                                Content="Открыть" />
-                                        </StackPanel>
-                                        <TextBlock
-                                            Margin="0,4,0,0"
-                                            FontSize="12"
-                                            Foreground="#C62828"
-                                            Text="{Binding KeyError}">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Style.Triggers>
-                                                        <Trigger Property="Text" Value="">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+            <Border
+                x:Name="CelebrationCard"
+                Width="440"
+                Padding="28,22"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                BorderThickness="3"
+                CornerRadius="14"
+                RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1" />
+                </Border.RenderTransform>
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#FFFDE7" />
+                        <Setter Property="BorderBrush" Value="#FFD600" />
+                        <Setter Property="Effect">
+                            <Setter.Value>
+                                <DropShadowEffect
+                                    BlurRadius="40"
+                                    Opacity="0.95"
+                                    ShadowDepth="0"
+                                    Color="#FFD600" />
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CelebrationTier}" Value="Bronze">
+                                <Setter Property="Background" Value="#FFF5EE" />
+                                <Setter Property="BorderBrush" Value="#8D4925" />
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect
+                                            BlurRadius="40"
+                                            Opacity="0.9"
+                                            ShadowDepth="0"
+                                            Color="#A0522D" />
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CelebrationTier}" Value="Silver">
+                                <Setter Property="Background" Value="#F5F8FA" />
+                                <Setter Property="BorderBrush" Value="#78909C" />
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect
+                                            BlurRadius="40"
+                                            Opacity="0.9"
+                                            ShadowDepth="0"
+                                            Color="#B0BEC5" />
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Text="{Binding CelebrationHeader}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#B8860B" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CelebrationTier}" Value="Bronze">
+                                        <Setter Property="Foreground" Value="#793A18" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CelebrationTier}" Value="Silver">
+                                        <Setter Property="Foreground" Value="#455A64" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock
+                        x:Name="CelebrationIconText"
+                        Margin="0,10,0,6"
+                        HorizontalAlignment="Center"
+                        FontSize="64"
+                        RenderTransformOrigin="0.5,0.5"
+                        Text="{Binding CelebrationIcon}">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform Angle="0" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="24"
+                        FontWeight="Bold"
+                        Text="{Binding CelebrationTitle}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        HorizontalAlignment="Center"
+                        FontSize="14"
+                        Foreground="Gray"
+                        Text="{Binding CelebrationText}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <Button
+                        Width="150"
+                        Height="34"
+                        Margin="0,18,0,0"
+                        HorizontalAlignment="Center"
+                        Command="{Binding CloseCelebrationCommand}"
+                        Content="Отлично!" />
+                </StackPanel>
+            </Border>
         </Grid>
-    </Border>
+    </Grid>
 
 </UserControl>
