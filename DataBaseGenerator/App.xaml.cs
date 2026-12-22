@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Windows;
 using DataBaseGenerator.UI.Wpf.Course.Accounts;
+using DataBaseGenerator.UI.Wpf.Course.Achievements;
 using DataBaseGenerator.UI.Wpf.Course.Content;
 using DataBaseGenerator.UI.Wpf.Course.Pages;
+using DataBaseGenerator.UI.Wpf.Course.Progress;
 using DataBaseGenerator.UI.Wpf.Course.Quizzes;
 using DataBaseGenerator.UI.Wpf.Licensing;
 using DataBaseGenerator.UI.Wpf.Service;
@@ -60,6 +62,7 @@ namespace DataBaseGenerator.UI.Wpf
                     services.AddSingleton<StudentAccountService>();
                     services.AddSingleton<CourseContentService>();
                     services.AddSingleton<QuizService>();
+                    services.AddSingleton<AchievementService>();
                     services.AddSingleton<IRegistrationValidator, RegistrationValidator>();
 
                     // Курс: страницы входа и регистрации (новый экземпляр на каждый показ)
@@ -69,6 +72,8 @@ namespace DataBaseGenerator.UI.Wpf
                     services.AddTransient<LoginViewModel>();
                     services.AddTransient<CourseMapViewModel>();
                     services.AddTransient<QuizViewModel>();
+                    services.AddTransient<AchievementsViewModel>();
+                    services.AddTransient<ProgressViewModel>();
                 });
 
             _host = hostBuilder.Build();
