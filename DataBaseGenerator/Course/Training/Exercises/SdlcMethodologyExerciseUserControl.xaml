@@ -14,8 +14,29 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/Nodify;component/Themes/Light.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Nodify;component/Themes/Dark.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <DrawingBrush
+                x:Key="DottedGridBrush"
+                TileMode="Tile"
+                Viewport="0,0,20,20"
+                ViewportUnits="Absolute">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#161B22">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="0,0,20,20" />
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="#2B323C">
+                            <GeometryDrawing.Geometry>
+                                <EllipseGeometry Center="10,10" RadiusX="1.1" RadiusY="1.1" />
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -31,8 +52,11 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Шапка -->
-            <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="True">
+            <!--  Шапка  -->
+            <DockPanel
+                Grid.Row="0"
+                Margin="0,0,0,8"
+                LastChildFill="True">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button
                         Width="140"
@@ -55,11 +79,14 @@
                     TextTrimming="CharacterEllipsis" />
             </DockPanel>
 
-            <!-- Подсказка по управлению и общий прогресс -->
-            <DockPanel Grid.Row="1" Margin="0,0,0,8" LastChildFill="True">
+            <!--  Подсказка по управлению и общий прогресс  -->
+            <DockPanel
+                Grid.Row="1"
+                Margin="0,0,0,8"
+                LastChildFill="True">
                 <TextBlock
-                    DockPanel.Dock="Right"
                     VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
                     FontSize="14"
                     FontWeight="SemiBold"
                     Text="{Binding ProgressText}">
@@ -80,11 +107,11 @@
                     VerticalAlignment="Center"
                     FontSize="12"
                     Foreground="Gray"
-                    Text="Перетаскивайте блоки мышью. Связь: потяните от кружка «Следующий шаг» одного блока к левому кружку другого. Alt + клик по линии или кружку — удалить связь. Правая кнопка мыши — двигать холст, колесо — масштаб."
+                    Text="Перетаскивайте блоки мышью. Связь: потяните от правого кружка одного блока к левому кружку другого. Alt + клик по линии или кружку — удалить связь. Правая кнопка мыши — двигать холст, колесо — масштаб."
                     TextWrapping="Wrap" />
             </DockPanel>
 
-            <!-- Выбор методологии карточками + активная доска -->
+            <!--  Выбор методологии карточками + активная доска  -->
             <Grid Grid.Row="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -177,159 +204,253 @@
                     <ContentControl.ContentTemplate>
                         <DataTemplate DataType="{x:Type vm:MethodologyBoardViewModel}">
                             <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                            <!-- Условие кейса -->
-                            <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                                <TextBlock FontSize="14" TextWrapping="Wrap">
-                                    <Run FontWeight="SemiBold" Text="Кейс: " /><Run Text="{Binding Scenario, Mode=OneWay}" />
-                                </TextBlock>
-                                <TextBlock
-                                    Margin="0,4,0,0"
-                                    FontSize="13"
-                                    TextWrapping="Wrap">
-                                    <Run FontWeight="SemiBold" Text="Задание: " /><Run Text="{Binding Instruction, Mode=OneWay}" />
-                                </TextBlock>
-                            </StackPanel>
-
-                            <!-- Холст -->
-                            <Border
-                                Grid.Row="1"
-                                BorderBrush="#D0D0D0"
-                                BorderThickness="1"
-                                ClipToBounds="True">
-                                <nodify:NodifyEditor
-                                    Connections="{Binding Connections}"
-                                    DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
-                                    ItemsSource="{Binding Nodes}"
-                                    PendingConnection="{Binding PendingConnection}">
-                                    <nodify:NodifyEditor.ItemContainerStyle>
-                                        <Style BasedOn="{StaticResource {x:Type nodify:ItemContainer}}" TargetType="{x:Type nodify:ItemContainer}">
-                                            <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}" />
-                                        </Style>
-                                    </nodify:NodifyEditor.ItemContainerStyle>
-
-                                    <nodify:NodifyEditor.ItemTemplate>
-                                        <DataTemplate DataType="{x:Type vm:FlowNodeViewModel}">
-                                            <nodify:Node
-                                                Width="230"
-                                                BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                                                HeaderBrush="#DCEDC8"
-                                                Input="{Binding Inputs}"
-                                                Output="{Binding Outputs}">
-                                                <nodify:Node.Header>
-                                                    <TextBlock
-                                                        FontSize="13"
-                                                        FontWeight="SemiBold"
-                                                        Foreground="Black"
-                                                        Text="{Binding Title}"
-                                                        TextWrapping="Wrap" />
-                                                </nodify:Node.Header>
-                                                <nodify:Node.InputConnectorTemplate>
-                                                    <DataTemplate DataType="{x:Type vm:FlowConnectorViewModel}">
-                                                        <nodify:NodeInput
-                                                            Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                                                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                                                            Header=""
-                                                            IsConnected="{Binding IsConnected}" />
-                                                    </DataTemplate>
-                                                </nodify:Node.InputConnectorTemplate>
-                                                <nodify:Node.OutputConnectorTemplate>
-                                                    <DataTemplate DataType="{x:Type vm:FlowConnectorViewModel}">
-                                                        <nodify:NodeOutput
-                                                            Anchor="{Binding Anchor, Mode=OneWayToSource}"
-                                                            BorderBrush="{DynamicResource MahApps.Brushes.Accent}"
-                                                            Header="Следующий шаг"
-                                                            IsConnected="{Binding IsConnected}" />
-                                                    </DataTemplate>
-                                                </nodify:Node.OutputConnectorTemplate>
-                                            </nodify:Node>
-                                        </DataTemplate>
-                                    </nodify:NodifyEditor.ItemTemplate>
-
-                                    <nodify:NodifyEditor.ConnectionTemplate>
-                                        <DataTemplate DataType="{x:Type vm:FlowConnectionViewModel}">
-                                            <nodify:Connection
-                                                DisconnectCommand="{Binding DisconnectCommand}"
-                                                Source="{Binding Source.Anchor}"
-                                                StrokeThickness="2.5"
-                                                Target="{Binding Target.Anchor}">
-                                                <nodify:Connection.Style>
-                                                    <Style TargetType="{x:Type nodify:Connection}">
-                                                        <Setter Property="Stroke" Value="#546E7A" />
-                                                        <Setter Property="Fill" Value="#546E7A" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding CheckState}" Value="{x:Static vm:CheckMarkState.Correct}">
-                                                                <Setter Property="Stroke" Value="#2E7D32" />
-                                                                <Setter Property="Fill" Value="#2E7D32" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding CheckState}" Value="{x:Static vm:CheckMarkState.Incorrect}">
-                                                                <Setter Property="Stroke" Value="#C62828" />
-                                                                <Setter Property="Fill" Value="#C62828" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </nodify:Connection.Style>
-                                            </nodify:Connection>
-                                        </DataTemplate>
-                                    </nodify:NodifyEditor.ConnectionTemplate>
-
-                                    <nodify:NodifyEditor.PendingConnectionTemplate>
-                                        <DataTemplate DataType="{x:Type vm:PendingFlowConnectionViewModel}">
-                                            <nodify:PendingConnection
-                                                AllowOnlyConnectors="True"
-                                                CompletedCommand="{Binding FinishCommand}"
-                                                StartedCommand="{Binding StartCommand}" />
-                                        </DataTemplate>
-                                    </nodify:NodifyEditor.PendingConnectionTemplate>
-                                </nodify:NodifyEditor>
-                            </Border>
-
-                            <!-- Проверка -->
-                            <DockPanel Grid.Row="2" Margin="0,10,0,0" LastChildFill="True">
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button
-                                        Width="130"
-                                        Height="34"
-                                        Margin="0,0,8,0"
-                                        Command="{Binding CheckCommand}"
-                                        Content="Проверить" />
-                                    <Button
-                                        Width="150"
-                                        Height="34"
-                                        Margin="0,0,8,0"
-                                        Command="{Binding ClearConnectionsCommand}"
-                                        Content="Удалить связи" />
-                                    <Button
-                                        Width="130"
-                                        Height="34"
-                                        Command="{Binding ShuffleCommand}"
-                                        Content="Перемешать" />
+                                <!--  Условие кейса  -->
+                                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock FontSize="14" TextWrapping="Wrap">
+                                        <Run FontWeight="SemiBold" Text="Кейс: " /><Run Text="{Binding Scenario, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock
+                                        Margin="0,4,0,0"
+                                        FontSize="13"
+                                        TextWrapping="Wrap">
+                                        <Run FontWeight="SemiBold" Text="Задание: " /><Run Text="{Binding Instruction, Mode=OneWay}" />
+                                    </TextBlock>
                                 </StackPanel>
 
-                                <TextBlock
-                                    Margin="0,0,16,0"
-                                    VerticalAlignment="Center"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    Text="{Binding ResultText}"
-                                    TextWrapping="Wrap">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="#C62828" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsCompleted}" Value="True">
-                                                    <Setter Property="Foreground" Value="#2E7D32" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </DockPanel>
+                                <!--  Холст  -->
+                                <Border
+                                    Grid.Row="1"
+                                    BorderBrush="#30363D"
+                                    BorderThickness="1"
+                                    ClipToBounds="True"
+                                    CornerRadius="6">
+                                    <nodify:NodifyEditor
+                                        Background="{StaticResource DottedGridBrush}"
+                                        Connections="{Binding Connections}"
+                                        DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                                        ItemsSource="{Binding Nodes}"
+                                        PendingConnection="{Binding PendingConnection}">
+                                        <nodify:NodifyEditor.ItemContainerStyle>
+                                            <Style BasedOn="{StaticResource {x:Type nodify:ItemContainer}}" TargetType="{x:Type nodify:ItemContainer}">
+                                                <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}" />
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                <Setter Property="SelectedBrush" Value="#3FB950" />
+                                            </Style>
+                                        </nodify:NodifyEditor.ItemContainerStyle>
+
+                                        <nodify:NodifyEditor.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FlowNodeViewModel}">
+                                                <Grid Width="240">
+                                                    <Border
+                                                        Background="#21262D"
+                                                        BorderBrush="#3D444D"
+                                                        BorderThickness="1.5"
+                                                        CornerRadius="8">
+                                                        <Border.Effect>
+                                                            <DropShadowEffect
+                                                                BlurRadius="14"
+                                                                Opacity="0.45"
+                                                                ShadowDepth="3"
+                                                                Color="#000000" />
+                                                        </Border.Effect>
+                                                        <StackPanel>
+                                                            <!--  Цветная шапка карточки  -->
+                                                            <Border
+                                                                Padding="10,6"
+                                                                Background="#1C3329"
+                                                                BorderBrush="#2D4A3E"
+                                                                BorderThickness="0,0,0,1"
+                                                                CornerRadius="6.5,6.5,0,0">
+                                                                <DockPanel LastChildFill="True">
+                                                                    <Ellipse
+                                                                        Width="8"
+                                                                        Height="8"
+                                                                        VerticalAlignment="Center"
+                                                                        DockPanel.Dock="Right"
+                                                                        Fill="#3FB950" />
+                                                                    <TextBlock
+                                                                        FontSize="11.5"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="#7EE787"
+                                                                        Text="◆  Этап процесса" />
+                                                                </DockPanel>
+                                                            </Border>
+
+                                                            <!--  Название этапа  -->
+                                                            <TextBlock
+                                                                Padding="14,12"
+                                                                FontSize="13.5"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="#F0F6FC"
+                                                                Text="{Binding Title}"
+                                                                TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </Border>
+
+                                                    <!--  Левый порт (вход)  -->
+                                                    <nodify:Connector
+                                                        Width="12"
+                                                        Height="12"
+                                                        Margin="-6,0,0,0"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                                        Cursor="Hand"
+                                                        DataContext="{Binding Input}"
+                                                        IsConnected="{Binding IsConnected}">
+                                                        <nodify:Connector.Template>
+                                                            <ControlTemplate TargetType="{x:Type nodify:Connector}">
+                                                                <Ellipse
+                                                                    x:Name="Dot"
+                                                                    Width="12"
+                                                                    Height="12"
+                                                                    Fill="#21262D"
+                                                                    Stroke="#8B949E"
+                                                                    StrokeThickness="2" />
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsConnected" Value="True">
+                                                                        <Setter TargetName="Dot" Property="Fill" Value="#3FB950" />
+                                                                        <Setter TargetName="Dot" Property="Stroke" Value="#7EE787" />
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Dot" Property="Stroke" Value="#7EE787" />
+                                                                        <Setter TargetName="Dot" Property="Fill" Value="#2D4A3E" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </nodify:Connector.Template>
+                                                    </nodify:Connector>
+
+                                                    <!--  Правый порт (выход)  -->
+                                                    <nodify:Connector
+                                                        Width="12"
+                                                        Height="12"
+                                                        Margin="0,0,-6,0"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                                        Cursor="Hand"
+                                                        DataContext="{Binding Output}"
+                                                        IsConnected="{Binding IsConnected}">
+                                                        <nodify:Connector.Template>
+                                                            <ControlTemplate TargetType="{x:Type nodify:Connector}">
+                                                                <Ellipse
+                                                                    x:Name="Dot"
+                                                                    Width="12"
+                                                                    Height="12"
+                                                                    Fill="#21262D"
+                                                                    Stroke="#8B949E"
+                                                                    StrokeThickness="2" />
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsConnected" Value="True">
+                                                                        <Setter TargetName="Dot" Property="Fill" Value="#3FB950" />
+                                                                        <Setter TargetName="Dot" Property="Stroke" Value="#7EE787" />
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Dot" Property="Stroke" Value="#7EE787" />
+                                                                        <Setter TargetName="Dot" Property="Fill" Value="#2D4A3E" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </nodify:Connector.Template>
+                                                    </nodify:Connector>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </nodify:NodifyEditor.ItemTemplate>
+
+                                        <nodify:NodifyEditor.ConnectionTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FlowConnectionViewModel}">
+                                                <nodify:Connection
+                                                    ArrowEnds="End"
+                                                    ArrowSize="7,6"
+                                                    DisconnectCommand="{Binding DisconnectCommand}"
+                                                    Source="{Binding Source.Anchor}"
+                                                    SourceOffset="6,0"
+                                                    StrokeThickness="2"
+                                                    Target="{Binding Target.Anchor}"
+                                                    TargetOffset="6,0">
+                                                    <nodify:Connection.Style>
+                                                        <Style TargetType="{x:Type nodify:Connection}">
+                                                            <Setter Property="Stroke" Value="#8B949E" />
+                                                            <Setter Property="Fill" Value="#8B949E" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding CheckState}" Value="{x:Static vm:CheckMarkState.Correct}">
+                                                                    <Setter Property="Stroke" Value="#3FB950" />
+                                                                    <Setter Property="Fill" Value="#3FB950" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding CheckState}" Value="{x:Static vm:CheckMarkState.Incorrect}">
+                                                                    <Setter Property="Stroke" Value="#F85149" />
+                                                                    <Setter Property="Fill" Value="#F85149" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </nodify:Connection.Style>
+                                                </nodify:Connection>
+                                            </DataTemplate>
+                                        </nodify:NodifyEditor.ConnectionTemplate>
+
+                                        <nodify:NodifyEditor.PendingConnectionTemplate>
+                                            <DataTemplate DataType="{x:Type vm:PendingFlowConnectionViewModel}">
+                                                <nodify:PendingConnection
+                                                    AllowOnlyConnectors="True"
+                                                    CompletedCommand="{Binding FinishCommand}"
+                                                    StartedCommand="{Binding StartCommand}"
+                                                    Stroke="#7EE787" />
+                                            </DataTemplate>
+                                        </nodify:NodifyEditor.PendingConnectionTemplate>
+                                    </nodify:NodifyEditor>
+                                </Border>
+
+                                <!--  Проверка  -->
+                                <DockPanel
+                                    Grid.Row="2"
+                                    Margin="0,10,0,0"
+                                    LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button
+                                            Width="130"
+                                            Height="34"
+                                            Margin="0,0,8,0"
+                                            Command="{Binding CheckCommand}"
+                                            Content="Проверить" />
+                                        <Button
+                                            Width="150"
+                                            Height="34"
+                                            Margin="0,0,8,0"
+                                            Command="{Binding ClearConnectionsCommand}"
+                                            Content="Удалить связи" />
+                                        <Button
+                                            Width="130"
+                                            Height="34"
+                                            Command="{Binding ShuffleCommand}"
+                                            Content="Перемешать" />
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Margin="0,0,16,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding ResultText}"
+                                        TextWrapping="Wrap">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#C62828" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                        <Setter Property="Foreground" Value="#2E7D32" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DockPanel>
                             </Grid>
                         </DataTemplate>
                     </ContentControl.ContentTemplate>

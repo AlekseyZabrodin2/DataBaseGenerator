@@ -141,7 +141,7 @@ namespace DataBaseGenerator.UI.Wpf.Course.Training.Exercises
         [ObservableProperty]
         private bool _isCompleted;
 
-        public string ExerciseKey => $"sdlc:{Methodology}";
+        public string ExerciseKey => ExerciseKeys.SdlcPrefix + Methodology;
 
         public string TabHeader => IsCompleted ? $"✓ {Methodology}" : Methodology;
 

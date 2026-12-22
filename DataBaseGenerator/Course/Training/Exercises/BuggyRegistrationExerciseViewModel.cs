@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataBaseGenerator.Core.Course;
 using DataBaseGenerator.UI.Wpf.Course.Accounts;
 using DataBaseGenerator.UI.Wpf.Course.Pages;
+using DataBaseGenerator.UI.Wpf.Course.Training;
 using DataBaseGenerator.UI.Wpf.Course.Training.BuggyValidators;
 using DataBaseGenerator.UI.Wpf.Course.Training.Evaluation;
 
@@ -47,11 +49,13 @@ namespace DataBaseGenerator.UI.Wpf.Course.Training.Exercises
         private readonly RegistrationBugEvaluator _evaluator = new RegistrationBugEvaluator();
         private readonly CourseTopic _topic;
         private readonly QuizDifficulty _difficulty;
+        private readonly StudentAccountService _accountService;
 
-        public BuggyRegistrationExerciseViewModel(CourseTopic topic, QuizDifficulty difficulty)
+        public BuggyRegistrationExerciseViewModel(CourseTopic topic, QuizDifficulty difficulty, StudentAccountService accountService)
         {
             _topic = topic ?? throw new ArgumentNullException(nameof(topic));
             _difficulty = difficulty;
+            _accountService = accountService;
 
             foreach (var bug in _evaluator.Bugs)
             {
@@ -138,6 +142,10 @@ namespace DataBaseGenerator.UI.Wpf.Course.Training.Exercises
             if (AllBugsFound)
             {
                 DiscoveryMessage = $"Отлично! Вы воспроизвели все {DiscoveredBugs.Count} дефектов формы регистрации.";
+                if (newlyFound > 0)
+                {
+                    _ = SaveCompletionAsync();
+                }
             }
             else if (newlyFound > 0)
             {
@@ -185,6 +193,20 @@ namespace DataBaseGenerator.UI.Wpf.Course.Training.Exercises
         private void BackToMap()
         {
             BackToMapRequested?.Invoke();
+        }
+
+        private async Task SaveCompletionAsync()
+        {
+            if (_accountService == null) return;
+
+            try
+            {
+                await _accountService.SaveCompletedExerciseAsync(ExerciseKeys.BuggyRegistrationAll);
+            }
+            catch
+            {
+                // Не ломаем тренажёр, если MySQL недоступен в момент сохранения.
+            }
         }
 
         private void UpdateProgress()
