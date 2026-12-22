@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataBaseGenerator.Core.Course;
 using DataBaseGenerator.UI.Wpf.Course.Accounts;
+using DataBaseGenerator.UI.Wpf.Course.Achievements;
 using DataBaseGenerator.UI.Wpf.Course.Content;
 using DataBaseGenerator.UI.Wpf.Course.Quizzes;
 
@@ -44,6 +45,25 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
             QuestionText = questionText;
             SelectedAnswersText = selectedAnswersText;
         }
+    }
+
+    /// <summary>Кнопка номера вопроса в полосе навигации: показывает текущий, отвеченный и пропущенный.</summary>
+    public partial class QuizQuestionNavItem : ObservableObject
+    {
+        public QuizQuestionNavItem(int index)
+        {
+            Index = index;
+            Number = index + 1;
+        }
+
+        public int Index { get; }
+        public int Number { get; }
+
+        [ObservableProperty]
+        private bool _isCurrent;
+
+        [ObservableProperty]
+        private bool _isAnswered;
     }
 
     public partial class QuizViewModel : ObservableObject
@@ -107,6 +127,18 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
         [ObservableProperty]
         private bool _isPassed;
 
+        /// <summary>Медаль за этот результат: только при сдаче, по режиму опроса.</summary>
+        [ObservableProperty]
+        private TopicMedal _resultMedal = TopicMedal.None;
+
+        public string ResultMedalText => ResultMedal switch
+        {
+            TopicMedal.Bronze => "★",
+            TopicMedal.Silver => "★★",
+            TopicMedal.Gold => "★★★",
+            _ => string.Empty
+        };
+
         [ObservableProperty]
         private string _resultTitle = string.Empty;
 
@@ -119,6 +151,14 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
         [ObservableProperty]
         private bool _isBusy;
 
+        public ObservableCollection<QuizQuestionNavItem> QuestionNavItems { get; } = new ObservableCollection<QuizQuestionNavItem>();
+
+        [ObservableProperty]
+        private bool _isFinishConfirmVisible;
+
+        [ObservableProperty]
+        private string _finishConfirmText = string.Empty;
+
         public void Start(CourseTopic topic, QuizDifficulty difficulty)
         {
             _topic = topic ?? throw new ArgumentNullException(nameof(topic));
@@ -126,9 +166,13 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
             TopicHeading = $"Лекция {topic.Number}. {topic.Title} · {QuizDifficultyRules.Title(difficulty)}";
             ErrorMessage = string.Empty;
             IsFinished = false;
+            IsFinishConfirmVisible = false;
+            FinishConfirmText = string.Empty;
             _selectedAnswers.Clear();
+            QuestionNavItems.Clear();
             FailedQuestions.Clear();
             HasFailedQuestions = false;
+            ResultMedal = TopicMedal.None;
 
             try
             {
@@ -144,6 +188,11 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
                 }
 
                 TotalQuestions = _questions.Count;
+                for (var i = 0; i < _questions.Count; i++)
+                {
+                    QuestionNavItems.Add(new QuizQuestionNavItem(i));
+                }
+
                 _currentIndex = 0;
                 ShowCurrentQuestion();
             }
@@ -180,6 +229,33 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
         }
 
         [RelayCommand]
+        private void GoToQuestion(QuizQuestionNavItem item)
+        {
+            if (item == null || IsFinished || item.Index < 0 || item.Index >= _questions.Count)
+            {
+                return;
+            }
+
+            IsFinishConfirmVisible = false;
+            SaveCurrentSelection();
+            _currentIndex = item.Index;
+            ShowCurrentQuestion();
+        }
+
+        [RelayCommand]
+        private void GoToFirstUnanswered()
+        {
+            IsFinishConfirmVisible = false;
+            var first = QuestionNavItems.FirstOrDefault(x => !x.IsAnswered);
+            if (first != null)
+            {
+                SaveCurrentSelection();
+                _currentIndex = first.Index;
+                ShowCurrentQuestion();
+            }
+        }
+
+        [RelayCommand]
         private async Task FinishQuizAsync()
         {
             if (IsBusy || IsFinished || _questions.Count == 0)
@@ -189,6 +265,33 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
 
             SaveCurrentSelection();
 
+            var unanswered = QuestionNavItems.Where(x => !x.IsAnswered).Select(x => x.Number).ToList();
+            if (unanswered.Count > 0)
+            {
+                var numbersText = string.Join(", ", unanswered.Select(n => $"№ {n}"));
+                FinishConfirmText = $"Остались вопросы без ответа ({unanswered.Count}): {numbersText}. Завершить опрос всё равно?";
+                IsFinishConfirmVisible = true;
+                return;
+            }
+
+            await CompleteQuizAsync();
+        }
+
+        [RelayCommand]
+        private async Task ForceFinishQuizAsync()
+        {
+            if (IsBusy || IsFinished || _questions.Count == 0)
+            {
+                return;
+            }
+
+            IsFinishConfirmVisible = false;
+            SaveCurrentSelection();
+            await CompleteQuizAsync();
+        }
+
+        private async Task CompleteQuizAsync()
+        {
             var answersMap = _selectedAnswers.ToDictionary(
                 kvp => kvp.Key,
                 kvp => (IReadOnlyCollection<string>)kvp.Value);
@@ -212,6 +315,8 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
 
             var percent = result.Total > 0 ? (int)Math.Round(result.Score * 100.0 / result.Total) : 0;
             IsPassed = result.Passed;
+            ResultMedal = result.Passed ? AchievementService.MedalFor(_difficulty) : TopicMedal.None;
+            OnPropertyChanged(nameof(ResultMedalText));
             ResultTitle = result.Passed ? "Опрос сдан!" : "Опрос не сдан";
             ResultDetails = $"Правильных ответов: {result.Score} из {result.Total} ({percent}%). " +
                             $"Режим «{QuizDifficultyRules.Title(_difficulty)}», проходной балл: {QuizDifficultyRules.PassPercent(_difficulty)}%.";
@@ -277,6 +382,12 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
 
             CanGoBack = _currentIndex > 0;
             IsLastQuestion = _currentIndex == _questions.Count - 1;
+            IsFinishConfirmVisible = false;
+
+            for (var i = 0; i < QuestionNavItems.Count; i++)
+            {
+                QuestionNavItems[i].IsCurrent = i == _currentIndex;
+            }
 
             _selectedAnswers.TryGetValue(question.Id, out var saved);
 
@@ -307,6 +418,11 @@ namespace DataBaseGenerator.UI.Wpf.Course.Pages
                 .ToHashSet();
 
             _selectedAnswers[question.Id] = selected;
+
+            if (_currentIndex >= 0 && _currentIndex < QuestionNavItems.Count)
+            {
+                QuestionNavItems[_currentIndex].IsAnswered = selected.Count > 0;
+            }
         }
     }
 }
