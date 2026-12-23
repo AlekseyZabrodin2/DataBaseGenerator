@@ -37,6 +37,9 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         public partial string SearchText { get; set; } = string.Empty;
 
         [ObservableProperty]
+        public partial string FileSearchText { get; set; } = string.Empty;
+
+        [ObservableProperty]
         public partial string LoadedFileName { get; set; } = string.Empty;
 
         [ObservableProperty]
@@ -46,6 +49,8 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         public bool HasReadError => !string.IsNullOrEmpty(ReadErrorMessage);
 
         public ICollectionView FilteredDicomTags { get; }
+
+        public ICollectionView FilteredDicomFiles { get; }
 
 
         private string _databasePath = string.Empty;
@@ -70,6 +75,9 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             
             FilteredDicomTags = CollectionViewSource.GetDefaultView(DicomTags);
             FilteredDicomTags.Filter = FilterDicomTag;
+
+            FilteredDicomFiles = CollectionViewSource.GetDefaultView(DicomFilesCollection);
+            FilteredDicomFiles.Filter = FilterDicomFile;
         }
 
 
@@ -86,6 +94,11 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
         partial void OnSearchTextChanged(string value)
         {
             FilteredDicomTags.Refresh();
+        }
+
+        partial void OnFileSearchTextChanged(string value)
+        {
+            FilteredDicomFiles.Refresh();
         }
 
         private void InitialiseServerConnectingProperty()
@@ -110,7 +123,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
 
                 var fileName = Directory
                     .EnumerateFiles(DatabasePath, "*", SearchOption.AllDirectories)
-                    .Select(Path.GetFileName)
+                    .Select(path => Path.GetRelativePath(DatabasePath, path))
                     .Where(name => name != null)
                     .Distinct();
 
@@ -136,7 +149,7 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
 
             var fileName = Directory
                     .EnumerateFiles(DatabasePath, "*", SearchOption.AllDirectories)
-                    .Select(Path.GetFileName)
+                    .Select(path => Path.GetRelativePath(DatabasePath, path))
                     .Where(name => name != null)
                     .Distinct();
 
@@ -313,6 +326,17 @@ namespace DataBaseGenerator.UI.Wpf.ViewModel
             return tag.GroupElement.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
                 || tag.TagDescription.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
                 || tag.Value.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool FilterDicomFile(object item)
+        {
+            if (item is not string filePath)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(FileSearchText))
+                return true;
+
+            return filePath.Contains(FileSearchText, StringComparison.OrdinalIgnoreCase);
         }
 
         private string BuildShortPath(string fullPath, int keepFolders = 3)

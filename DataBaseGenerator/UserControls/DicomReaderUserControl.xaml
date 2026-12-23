@@ -108,20 +108,29 @@
 
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <ListBox
+                    <TextBox
                         Grid.Row="0"
+                        Margin="0,0,0,3"
+                        Padding="6,4"
+                        mah:TextBoxHelper.ClearTextButton="True"
+                        mah:TextBoxHelper.Watermark="Поиск файла..."
+                        Text="{Binding FileSearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <ListBox
+                        Grid.Row="1"
                         MinWidth="280"
                         Padding="5"
                         FontWeight="SemiBold"
-                        ItemsSource="{Binding DicomFilesCollection}"
+                        ItemsSource="{Binding FilteredDicomFiles}"
                         SelectedItem="{Binding SelectedFile, Mode=TwoWay}" />
 
                     <TextBlock
-                        Grid.Row="1"
+                        Grid.Row="2"
                         Margin="10,5,5,5"
                         Padding="1,0,1,1"
                         HorizontalAlignment="Left"
@@ -170,15 +179,14 @@
                                 TextWrapping="Wrap"
                                 Visibility="{Binding HasReadError, Converter={StaticResource BoolToVisibilityConverter}}" />
                         </DockPanel>
+                        <TextBox
+                            Grid.Row="2"
+                            Padding="4,3"
+                            mah:TextBoxHelper.ClearTextButton="True"
+                            mah:TextBoxHelper.Watermark="Поиск по тегам, номерам и значениям"
+                            FontSize="13"
+                            Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
-
-                    <TextBox
-                        Grid.Row="2"
-                        Padding="4,3"
-                        mah:TextBoxHelper.ClearTextButton="True"
-                        mah:TextBoxHelper.Watermark="Поиск по тегам, номерам и значениям"
-                        FontSize="13"
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
 
                     <TabControl Grid.Row="1" TabStripPlacement="Bottom">
                         <TabControl.Resources>
